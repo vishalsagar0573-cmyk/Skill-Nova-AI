@@ -24,21 +24,19 @@ export default function Dashboard() {
   const { isDark } = useTheme();
 
   const activeTooltipStyle = isDark ? {
-    backgroundColor: 'rgba(13, 21, 40, 0.95)',
-    border: '1px solid rgba(255, 255, 255, 0.12)',
+    backgroundColor: '#1D1D1D',
+    border: '1px solid rgba(198, 161, 106, 0.35)',
     borderRadius: '16px',
-    boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
     padding: '10px 14px',
-    color: '#FFFFFF',
-    backdropFilter: 'blur(12px)',
+    color: '#F5F0E8',
   } : {
-    backgroundColor: 'rgba(255, 255, 255, 0.98)',
-    border: '1px solid #E2E8F0',
+    backgroundColor: '#FFFCF6',
+    border: '1px solid #DCCBB1',
     borderRadius: '16px',
-    boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.08)',
+    boxShadow: '0 8px 30px rgba(32, 35, 51, 0.08)',
     padding: '10px 14px',
-    color: '#0F172A',
-    backdropFilter: 'blur(12px)',
+    color: '#202333',
   };
 
   const [dashboardData, setDashboardData] = useState(null);
@@ -56,7 +54,7 @@ export default function Dashboard() {
   // Section 4 active skill filter for recommendations
   const [activeSkillFilter, setActiveSkillFilter] = useState('all');
 
-  // Interactive completed tasks state (stored in session/local state for student engagement)
+  // Interactive completed tasks state
   const [completedTasks, setCompletedTasks] = useState({});
   const [learningPathData, setLearningPathData] = useState(null);
 
@@ -77,7 +75,6 @@ export default function Dashboard() {
         const mlRes = await axios.post('http://localhost:8000/api/ml/predict');
         setMlPrediction(mlRes.data);
       } catch (mlErr) {
-        // Handled gracefully: user might not have calculated competency scores yet
         console.warn("ML Prediction status:", mlErr?.response?.data?.detail || "Not evaluated yet");
         setMlPrediction(null);
       }
@@ -225,7 +222,7 @@ export default function Dashboard() {
     }
   };
 
-  // Helper to remove duplicate task titles e.g. "Complete Complete Django Bootcamp for Django"
+  // Helper to remove duplicate task titles
   const formatTaskTitle = (taskText) => {
     if (!taskText) return '';
     let cleaned = String(taskText).trim();
@@ -241,7 +238,7 @@ export default function Dashboard() {
     return cleaned;
   };
 
-  // Safe data destructuring from verified backend response structure
+  // Safe data destructuring
   const profile = dashboardData?.profile || { name: 'Student', preferred_role: 'Not set', profile_completion: 0 };
   const comp = dashboardData?.competency_scores;
   const job = dashboardData?.job_compatibility;
@@ -252,7 +249,7 @@ export default function Dashboard() {
   const systemHealth = dashboardData?.system_health || { status: "Online", services: ["NLP Engine", "ML Scorer", "DB Sync"] };
   const recentActivity = dashboardData?.recent_activity || [];
 
-  // Top 3 XGBoost Predictions sorted descending by actual Model Confidence
+  // Top 3 XGBoost Predictions sorted descending
   const topXgbPredictions = useMemo(() => {
     if (!mlPrediction?.predictions || !Array.isArray(mlPrediction.predictions)) return [];
     return [...mlPrediction.predictions]
@@ -260,7 +257,7 @@ export default function Dashboard() {
       .slice(0, 3);
   }, [mlPrediction]);
 
-  // 1. Radar Chart Data (6-8 dimensions)
+  // 1. Radar Chart Data
   const radarData = useMemo(() => {
     if (!comp) return [];
     return [
@@ -273,7 +270,7 @@ export default function Dashboard() {
     ];
   }, [comp]);
 
-  // 2. Top 5 Job Roles Compatibility Bar Chart Data (TF-IDF Cosine Similarity)
+  // 2. Top 5 Job Roles Compatibility Bar Chart Data
   const topJobMatches = useMemo(() => {
     if (job?.matches && Array.isArray(job.matches) && job.matches.length > 0) {
       return [...job.matches]
@@ -293,7 +290,7 @@ export default function Dashboard() {
     return [];
   }, [job]);
 
-  // 3. Skill Gap Breakdown Donut Chart Data (High, Medium, Low)
+  // 3. Skill Gap Breakdown Donut Chart Data
   const pieData = useMemo(() => {
     if (!gap?.missing_skills_prioritized || !Array.isArray(gap.missing_skills_prioritized) || gap.missing_skills_prioritized.length === 0) {
       return [];
@@ -305,17 +302,21 @@ export default function Dashboard() {
       else counts.medium++;
     });
 
-    const colors = { high: '#F43F5E', medium: '#F59E0B', low: '#6366F1' };
+    const colors = { 
+      high: isDark ? '#C6A16A' : '#B58B52', 
+      medium: isDark ? '#D4AF78' : '#C6A16A', 
+      low: isDark ? '#4A4035' : '#DCCDB8' 
+    };
     return [
       { name: 'High Priority', key: 'high', value: counts.high, color: colors.high },
       { name: 'Medium Priority', key: 'medium', value: counts.medium, color: colors.medium },
       { name: 'Low Priority', key: 'low', value: counts.low, color: colors.low },
     ].filter(item => item.value > 0);
-  }, [gap]);
+  }, [gap, isDark]);
 
   const totalMissingCount = gap?.missing_skills_prioritized?.length || 0;
 
-  // 4. Normalized 4-stage Career Roadmap (Sequential Stage Model)
+  // 4. Normalized 4-stage Career Roadmap
   const careerRoadmapStages = useMemo(() => {
     const defaultStages = [
       {
@@ -352,7 +353,7 @@ export default function Dashboard() {
       const matched = backendRoadmap[idx];
       return {
         stage: defStage.stage,
-        title: defStage.title, // Standardized 4 titles as required
+        title: defStage.title,
         description: matched?.description || defStage.description,
         status: matched?.status || defStage.status
       };
@@ -369,11 +370,21 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[85vh] text-center p-6">
-        <div className="p-4 rounded-3xl bg-indigo-500/10 border border-indigo-500/20 mb-4 animate-pulse">
-          <Loader2 className="w-12 h-12 text-indigo-400 animate-spin" />
+        <div className={`p-4 rounded-3xl border mb-4 animate-pulse ${
+          isDark 
+            ? 'bg-[#C6A16A]/10 border-[#C6A16A]/20' 
+            : 'bg-[#B58B52]/10 border-[#B58B52]/20'
+        }`}>
+          <Loader2 className={`w-12 h-12 animate-spin ${
+            isDark ? 'text-[#C6A16A]' : 'text-[#7E5824]'
+          }`} />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Loading Career Intelligence...</h2>
-        <p className="text-sm text-slate-400 max-w-sm">Synchronizing Unified Competency Profile, TF-IDF Job Matches & XGBoost Predictions.</p>
+        <h2 className={`text-xl font-bold mb-1 ${
+          isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+        }`}>Loading Career Intelligence...</h2>
+        <p className={`text-sm max-w-sm ${
+          isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+        }`}>Synchronizing Unified Competency Profile, TF-IDF Job Matches & XGBoost Predictions.</p>
       </div>
     );
   }
@@ -387,37 +398,56 @@ export default function Dashboard() {
       <motion.div 
         initial={{ opacity: 0, y: 16 }} 
         animate={{ opacity: 1, y: 0 }} 
-        transition={{ duration: 0.4 }}
-        className="glass-card p-6 md:p-8 rounded-3xl relative overflow-hidden"
+        transition={{ duration: 0.35 }}
+        className={`p-6 md:p-8 rounded-3xl border transition-all ${
+          isDark
+            ? 'bg-[#1D1D1D] border-[rgba(198,161,106,0.18)] shadow-[0_4px_20px_-2px_rgba(0,0,0,0.5)]'
+            : 'bg-[#FFFCF6] border-[#DCCBB1] shadow-[0_4px_20px_-2px_rgba(32,35,51,0.05)]'
+        }`}
       >
-        <div className="absolute top-[-50%] right-[-10%] w-96 h-96 bg-indigo-600/15 rounded-full blur-[100px] pointer-events-none -z-10" />
-        <div className="absolute bottom-[-50%] left-[-10%] w-80 h-80 bg-teal-500/10 rounded-full blur-[100px] pointer-events-none -z-10" />
-
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${
+                isDark ? 'bg-[#C6A16A]/15 text-[#D4AF78] border-[#C6A16A]/30' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
+              }`}>
+                <span className={`w-2 h-2 rounded-full animate-pulse ${
+                  isDark ? 'bg-[#C6A16A]' : 'bg-[#986D32]'
+                }`} />
                 Live Analysis Active
               </span>
-              <span className="text-xs text-slate-400 hidden sm:inline">•</span>
-              <span className="text-xs text-slate-400 hidden sm:inline">AI Engines Synchronized</span>
+              <span className={`text-xs hidden sm:inline ${
+                isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+              }`}>•</span>
+              <span className={`text-xs font-medium hidden sm:inline ${
+                isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+              }`}>AI Engines Synchronized</span>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className={`font-display text-3xl md:text-4xl font-extrabold tracking-tight ${
+              isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+            }`}>
               Welcome back, <span className="gradient-text">{profile.name || 'Candidate'}</span>
             </h1>
 
             <div className="pt-2">
-              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Preferred Career Goal:</span>
-                <span className="font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-1 rounded-xl flex items-center gap-1.5 shadow-inner">
-                  <Target className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className={`text-xs font-semibold ${
+                  isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                }`}>Preferred Career Goal:</span>
+                <span className={`font-bold px-3 py-1 rounded-xl flex items-center gap-1.5 border ${
+                  isDark 
+                    ? 'bg-[#252525] border-[rgba(198,161,106,0.25)] text-[#F5F0E8]' 
+                    : 'bg-[#F0E7D9] border-[#DCCBB1] text-[#202333]'
+                }`}>
+                  <Target className={`w-4 h-4 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                   {profile.preferred_role && profile.preferred_role !== 'Not set' ? profile.preferred_role : 'Target Role Not Specified'}
                 </span>
                 <Link 
                   to="/student-profile" 
-                  className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 underline underline-offset-4 ml-1 transition-colors font-medium"
+                  className={`text-xs underline underline-offset-4 ml-1 transition-colors font-medium ${
+                    isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                  }`}
                 >
                   Change goal
                 </Link>
@@ -429,7 +459,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             <button
               onClick={() => setUploadModalOpen(true)}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.3)] transition-all flex items-center gap-2 text-sm"
+              className="bg-gradient-to-r from-[#C6A16A] to-[#B58B52] hover:opacity-95 text-[#111111] font-bold px-5 py-2.5 rounded-xl shadow-md border border-[#D4AF78]/40 transition-all flex items-center gap-2 text-sm"
             >
               <UploadCloud className="w-4 h-4" />
               Upload Resume
@@ -438,18 +468,24 @@ export default function Dashboard() {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="glass hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 transition-all flex items-center gap-2 text-sm font-semibold disabled:opacity-50"
+              className={`px-4 py-2.5 rounded-xl border shadow-sm transition-all flex items-center gap-2 text-sm font-semibold disabled:opacity-50 ${
+                isDark 
+                  ? 'bg-[#252525] hover:bg-[#1D1D1D] text-[#F5F0E8] border-[rgba(198,161,106,0.25)]' 
+                  : 'bg-[#F0E7D9] hover:bg-white text-[#202333] border-[#DCCBB1]'
+              }`}
               title="Refresh intelligence metrics"
             >
-              <RefreshCw className={`w-4 h-4 text-slate-400 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''} ${
+                isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+              }`} />
               <span>{refreshing ? 'Refreshing...' : 'Sync Data'}</span>
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="mt-4 p-3 rounded-xl bg-[#A04A4A]/15 border border-[#A04A4A]/30 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#A04A4A]" />
             <span>{error}</span>
           </div>
         )}
@@ -460,15 +496,23 @@ export default function Dashboard() {
           SECTION 2: CAREER INTELLIGENCE OVERVIEW (4 KEY CARDS)
           ========================================================================= */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between px-1">
+        <div className={`flex items-center justify-between rounded-2xl transition-all ${
+          isDark ? 'px-1 mb-1' : 'bg-[#FFFCF6]/90 backdrop-blur-sm border border-[#DCCBB1] shadow-xs px-4 py-2.5 mb-2'
+        }`}>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-400" />
+            <h2 className={`font-display text-xl font-bold flex items-center gap-2 ${
+              isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+            }`}>
+              <Sparkles className={`w-5 h-5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
               Career Intelligence Overview
             </h2>
-            <p className="text-xs text-slate-400">Core indicators derived from validated backend models and analytical engines</p>
+            <p className={`text-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
+              Core indicators derived from validated backend models and analytical engines
+            </p>
           </div>
-        </div>        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           
           {/* Card 1: Profile Completion */}
           <IntelligenceCard
@@ -482,10 +526,14 @@ export default function Dashboard() {
             <div className="py-1">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  <div className={`text-3xl font-extrabold tracking-tight ${
+                    isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                  }`}>
                     {profile.profile_completion || 0}%
                   </div>
-                  <span className="text-xs text-slate-400 font-medium block mt-1">
+                  <span className={`text-xs font-medium block mt-1 ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`}>
                     {profile.profile_completion >= 80 ? 'Optimal for evaluation' : 'Additional details recommended'}
                   </span>
                 </div>
@@ -493,10 +541,11 @@ export default function Dashboard() {
                   percentage={profile.profile_completion || 0} 
                   size={68} 
                   strokeWidth={6} 
-                  color="blue" 
                 />
               </div>
-              <p className="text-xs text-slate-400 mt-3 leading-relaxed">
+              <p className={`text-xs mt-3 leading-relaxed ${
+                isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+              }`}>
                 Evaluated across personal, academic, project, and skill profile inputs.
               </p>
             </div>
@@ -507,7 +556,6 @@ export default function Dashboard() {
             title="Best Job Description Match"
             subtitle="Textual Similarity"
             icon={Target}
-            variant="career"
             delay={0.1}
             algorithmTag="TF-IDF"
             actionLink="/job-compatibility"
@@ -516,21 +564,33 @@ export default function Dashboard() {
             <div className="py-1">
               {job?.best_match && job.best_match !== 'None' ? (
                 <>
-                  <div className="text-lg font-bold text-emerald-400 leading-snug mb-1" title={job.best_match}>
+                  <div className={`text-lg font-bold leading-snug mb-1 truncate ${
+                    isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                  }`} title={job.best_match}>
                     {job.best_match}
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-slate-900 dark:text-white">{Math.round(job.compatibility_score || 0)}%</span>
-                    <span className="text-xs text-slate-400 font-medium">Textual Similarity</span>
+                    <span className={`text-3xl font-black ${
+                      isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                    }`}>{Math.round(job.compatibility_score || 0)}%</span>
+                    <span className={`text-xs font-medium ${
+                      isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                    }`}>Textual Similarity</span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                  <p className={`text-xs mt-2 leading-relaxed ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`}>
                     Resume-to-job description similarity (TF-IDF + Cosine).
                   </p>
                 </>
               ) : (
                 <div className="py-2">
-                  <span className="text-sm font-semibold text-slate-400 block">Not Analyzed</span>
-                  <span className="text-xs text-slate-500">Calculate job compatibility to discover matched roles</span>
+                  <span className={`text-sm font-semibold block ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`}>Not Analyzed</span>
+                  <span className={`text-xs ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`}>Calculate job compatibility to discover matched roles</span>
                 </div>
               )}
             </div>
@@ -541,10 +601,9 @@ export default function Dashboard() {
             title="AI Career Prediction"
             subtitle="Model Confidence"
             icon={TrendingUp}
-            variant="ai"
             delay={0.15}
             algorithmTag="XGBoost"
-            actionLink="/competency-profile"
+            actionLink="/career-prediction"
             actionText="View Competencies"
           >
             <div className="py-1">
@@ -553,40 +612,60 @@ export default function Dashboard() {
                   {/* #1 Top Prediction */}
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1">
-                      <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1">
+                      <span className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1 ${
+                        isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                      }`}>
                         <span>🥇 #1 Predicted Role</span>
                       </span>
                     </div>
-                    <div className="text-lg font-bold text-slate-900 dark:text-white leading-snug" title={topXgbPredictions[0].role}>
+                    <div className={`text-lg font-bold leading-snug truncate ${
+                      isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                    }`} title={topXgbPredictions[0].role}>
                       {topXgbPredictions[0].role}
                     </div>
                     <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="text-2xl font-black text-indigo-600 dark:text-indigo-300">
+                      <span className={`text-2xl font-black ${
+                        isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                      }`}>
                         {topXgbPredictions[0].confidence}%
                       </span>
-                      <span className="text-xs text-slate-600 dark:text-indigo-200/80 font-semibold">Model Confidence</span>
+                      <span className={`text-xs font-semibold ${
+                        isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                      }`}>Model Confidence</span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    <p className={`text-xs mt-1.5 leading-relaxed ${
+                      isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                    }`}>
                       Based on 11 competency features.
                     </p>
                   </div>
 
-                  {/* Runner-up predictions (#2 and #3) */}
+                  {/* Runner-up predictions (#2 and #3) - Crisp and highly readable */}
                   {topXgbPredictions.length > 1 && (
-                    <div className="pt-2 border-t border-white/5 space-y-1.5">
-                      <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    <div className={`pt-2 border-t space-y-1.5 ${
+                      isDark ? 'border-[rgba(198,161,106,0.15)]' : 'border-[#DCCBB1]'
+                    }`}>
+                      <div className={`text-[11px] font-semibold uppercase tracking-wider ${
+                        isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                      }`}>
                         Alternative Predictions:
                       </div>
                       <div className="space-y-1.5">
                         {topXgbPredictions.slice(1, 3).map((pred, i) => (
                           <div 
                             key={pred.role || i} 
-                            className="flex items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.05] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/5 transition-colors"
+                            className={`flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-xl border transition-colors ${
+                              isDark
+                                ? 'bg-[#252525] border-[rgba(198,161,106,0.2)] text-[#F5F0E8]'
+                                : 'bg-[#F0E7D9] border-[#DCCBB1] text-[#202333]'
+                            }`}
                           >
-                            <span className="text-slate-800 dark:text-slate-200 font-medium leading-snug" title={pred.role}>
+                            <span className="font-medium leading-snug truncate" title={pred.role}>
                               {i === 0 ? '🥈 #2' : '🥉 #3'} {pred.role}
                             </span>
-                            <span className="text-indigo-600 dark:text-indigo-300 font-bold text-xs shrink-0 whitespace-nowrap">
+                            <span className={`font-bold text-xs shrink-0 whitespace-nowrap ${
+                              isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                            }`}>
                               {pred.confidence}%
                             </span>
                           </div>
@@ -597,8 +676,12 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="py-2">
-                  <span className="text-sm font-semibold text-slate-400 block">Pending Evaluation</span>
-                  <span className="text-xs text-slate-500">Generate Unified Competency Profile to run XGBoost model</span>
+                  <span className={`text-sm font-semibold block ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`}>Pending Evaluation</span>
+                  <span className={`text-xs ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`}>Generate Unified Competency Profile to run XGBoost model</span>
                 </div>
               )}
             </div>
@@ -609,7 +692,6 @@ export default function Dashboard() {
             title="Career Readiness"
             subtitle="Target Role Evaluation"
             icon={Award}
-            variant="career"
             delay={0.2}
             algorithmTag="Readiness Index"
             actionLink="/skill-gap"
@@ -620,17 +702,25 @@ export default function Dashboard() {
                 <div>
                   {gap?.career_readiness_score != null ? (
                     <>
-                      <div className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                      <div className={`text-3xl font-extrabold tracking-tight ${
+                        isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                      }`}>
                         {Math.round(gap.career_readiness_score)}%
                       </div>
-                      <span className="text-xs font-semibold text-emerald-400 block mt-1">
+                      <span className={`text-xs font-semibold block mt-1 ${
+                        isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                      }`}>
                         {gap.career_readiness_score >= 80 ? 'Interview Ready' : gap.career_readiness_score >= 60 ? 'Accelerated Candidate' : gap.career_readiness_score >= 40 ? 'Developing Candidate' : 'Foundational'}
                       </span>
                     </>
                   ) : (
                     <div>
-                      <span className="text-sm font-semibold text-slate-400 block">Not Evaluated</span>
-                      <span className="text-xs text-slate-500">Pending Skill Gap Analysis</span>
+                      <span className={`text-sm font-semibold block ${
+                        isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                      }`}>Not Evaluated</span>
+                      <span className={`text-xs ${
+                        isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                      }`}>Pending Skill Gap Analysis</span>
                     </div>
                   )}
                 </div>
@@ -638,10 +728,11 @@ export default function Dashboard() {
                   percentage={gap?.career_readiness_score != null ? Math.round(gap.career_readiness_score) : 0} 
                   size={68} 
                   strokeWidth={6} 
-                  color="emerald" 
                 />
               </div>
-              <p className="text-xs text-slate-400 mt-3 leading-relaxed">
+              <p className={`text-xs mt-3 leading-relaxed ${
+                isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+              }`}>
                 Readiness for {profile.preferred_role && profile.preferred_role !== 'Not set' ? profile.preferred_role : 'Target Role'}.
               </p>
             </div>
@@ -655,13 +746,19 @@ export default function Dashboard() {
           SECTION 3: CAREER ANALYTICS (3 CORE CHARTS)
           ========================================================================= */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between px-1">
+        <div className={`flex items-center justify-between rounded-2xl transition-all ${
+          isDark ? 'px-1 mb-1' : 'bg-[#FFFCF6]/90 backdrop-blur-sm border border-[#DCCBB1] shadow-xs px-4 py-2.5 mb-2'
+        }`}>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Activity className="w-5 h-5 text-emerald-400" />
+            <h2 className={`font-display text-xl font-bold flex items-center gap-2 ${
+              isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+            }`}>
+              <Activity className={`w-5 h-5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
               Career Analytics
             </h2>
-            <p className="text-xs text-slate-400">Multi-dimensional evaluation of technical competencies, lexical match distribution, and skill gaps</p>
+            <p className={`text-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
+              Multi-dimensional evaluation of technical competencies, lexical match distribution, and skill gaps
+            </p>
           </div>
         </div>
 
@@ -674,7 +771,9 @@ export default function Dashboard() {
             icon={Zap}
             delay={0.1}
             headerRight={
-              <Link to="/competency-profile" className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-semibold">
+              <Link to="/competency-profile" className={`text-xs flex items-center gap-1 font-semibold ${
+                isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+              }`}>
                 Inspect <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             }
@@ -683,25 +782,20 @@ export default function Dashboard() {
               <div className="w-full flex flex-col justify-between h-full">
                 <ResponsiveContainer width="100%" height={240}>
                   <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
-                    <defs>
-                      <radialGradient id="radarGrad">
-                        <stop offset="0%" stopColor="#818CF8" stopOpacity={0.6} />
-                        <stop offset="100%" stopColor="#4F46E5" stopOpacity={0.15} />
-                      </radialGradient>
-                    </defs>
-                    <PolarGrid stroke={isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.1)"} />
+                    <PolarGrid stroke={isDark ? "rgba(198, 161, 106, 0.2)" : "#DCCBB1"} />
                     <PolarAngleAxis 
                       dataKey="subject" 
-                      tick={{ fill: isDark ? '#94A3B8' : '#334155', fontSize: 11, fontWeight: 600 }} 
+                      tick={{ fill: isDark ? '#B5ADA1' : '#625B50', fontSize: 11, fontWeight: 600 }} 
                     />
                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
                     <Radar 
                       name="Domain Mastery" 
                       dataKey="score" 
-                      stroke="#818CF8" 
+                      stroke={isDark ? "#C6A16A" : "#B58B52"} 
                       strokeWidth={2} 
-                      fill="url(#radarGrad)" 
-                      dot={{ r: 3, fill: '#A78BFA', stroke: '#818CF8' }} 
+                      fill={isDark ? "#C6A16A" : "#B58B52"}
+                      fillOpacity={0.35}
+                      dot={{ r: 3, fill: isDark ? '#D4AF78' : '#B58B52', stroke: isDark ? '#1D1D1D' : '#FFFFFF' }} 
                     />
                     <Tooltip 
                       contentStyle={activeTooltipStyle} 
@@ -710,18 +804,24 @@ export default function Dashboard() {
                   </RadarChart>
                 </ResponsiveContainer>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400">
+                <div className={`flex items-center justify-between pt-2 border-t text-xs ${
+                  isDark ? 'border-[rgba(198,161,106,0.15)] text-[#B5ADA1]' : 'border-[#DCCBB1] text-[#625B50]'
+                }`}>
                   <span>Overall Competency:</span>
-                  <span className="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
+                  <span className={`font-bold px-2 py-0.5 rounded-md border ${
+                    isDark ? 'bg-[#C6A16A]/15 text-[#D4AF78] border-[#C6A16A]/30' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
+                  }`}>
                     {Math.round(comp?.overall || 0)} / 100
                   </span>
                 </div>
               </div>
             ) : (
               <div className="h-56 flex flex-col items-center justify-center text-center p-4">
-                <AlertCircle className="w-8 h-8 text-slate-600 mb-2" />
-                <p className="text-sm font-semibold text-slate-400">Competency profile not generated</p>
-                <Link to="/competency-profile" className="text-xs text-indigo-400 hover:text-indigo-300 mt-2 font-medium">
+                <AlertCircle className={`w-8 h-8 mb-2 ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`} />
+                <p className={`text-sm font-semibold ${isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}`}>Competency profile not generated</p>
+                <Link to="/competency-profile" className={`text-xs mt-2 font-medium ${
+                  isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                }`}>
                   Calculate Competency Scores &rarr;
                 </Link>
               </div>
@@ -735,7 +835,9 @@ export default function Dashboard() {
             icon={Target}
             delay={0.15}
             headerRight={
-              <Link to="/job-compatibility" className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-semibold">
+              <Link to="/job-compatibility" className={`text-xs flex items-center gap-1 font-semibold ${
+                isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+              }`}>
                 View All <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             }
@@ -748,35 +850,28 @@ export default function Dashboard() {
                     layout="vertical" 
                     margin={{ top: 10, right: 35, left: 0, bottom: 5 }}
                   >
-                    <defs>
-                      <linearGradient id="careerBarGrad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#0D9488" />
-                        <stop offset="100%" stopColor="#10B981" />
-                      </linearGradient>
-                    </defs>
                     <XAxis type="number" domain={[0, 100]} hide />
                     <YAxis 
                       dataKey="role" 
                       type="category" 
-                      stroke={isDark ? "#94A3B8" : "#475569"} 
                       tickLine={false} 
                       axisLine={false} 
                       width={120} 
-                      tick={{ fontSize: 11, fill: isDark ? '#CBD5E1' : '#334155' }} 
+                      tick={{ fontSize: 11, fill: isDark ? '#B5ADA1' : '#625B50' }} 
                     />
                     <Tooltip 
                       contentStyle={activeTooltipStyle} 
                       formatter={(val) => [`${val}%`, 'TF-IDF Compatibility']} 
-                      cursor={{ fill: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)' }} 
+                      cursor={{ fill: isDark ? 'rgba(198, 161, 106, 0.06)' : 'rgba(0, 0, 0, 0.03)' }} 
                     />
                     <Bar 
                       dataKey="score" 
-                      fill="url(#careerBarGrad)" 
+                      fill={isDark ? "#C6A16A" : "#B58B52"} 
                       radius={[0, 6, 6, 0]} 
                       barSize={18} 
                       label={{ 
                         position: 'right', 
-                        fill: '#34D399', 
+                        fill: isDark ? '#D4AF78' : '#B58B52', 
                         fontSize: 11, 
                         fontWeight: 700, 
                         formatter: (val) => `${val}%` 
@@ -785,18 +880,22 @@ export default function Dashboard() {
                   </BarChart>
                 </ResponsiveContainer>
 
-                <div className="flex items-center justify-between pt-2 border-t border-white/5 text-xs text-slate-400">
+                <div className={`flex items-center justify-between pt-2 border-t text-xs ${
+                  isDark ? 'border-[rgba(198,161,106,0.15)] text-[#B5ADA1]' : 'border-[#DCCBB1] text-[#625B50]'
+                }`}>
                   <span>Best Matched Role:</span>
-                  <span className="font-bold text-emerald-300">
+                  <span className={`font-extrabold ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`}>
                     {topJobMatches[0]?.role || 'N/A'} ({topJobMatches[0]?.score || 0}%)
                   </span>
                 </div>
               </div>
             ) : (
               <div className="h-56 flex flex-col items-center justify-center text-center p-4">
-                <AlertCircle className="w-8 h-8 text-slate-600 mb-2" />
-                <p className="text-sm font-semibold text-slate-400">No job matches evaluated</p>
-                <Link to="/job-compatibility" className="text-xs text-emerald-400 hover:text-emerald-300 mt-2 font-medium">
+                <AlertCircle className={`w-8 h-8 mb-2 ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`} />
+                <p className={`text-sm font-semibold ${isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}`}>No job matches evaluated</p>
+                <Link to="/job-compatibility" className={`text-xs mt-2 font-medium ${
+                  isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                }`}>
                   Run Job Compatibility Engine &rarr;
                 </Link>
               </div>
@@ -810,7 +909,9 @@ export default function Dashboard() {
             icon={AlertCircle}
             delay={0.2}
             headerRight={
-              <Link to="/skill-gap" className="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1 font-semibold">
+              <Link to="/skill-gap" className={`text-xs flex items-center gap-1 font-semibold ${
+                isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+              }`}>
                 Details <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             }
@@ -830,7 +931,12 @@ export default function Dashboard() {
                         dataKey="value"
                       >
                         {pieData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} stroke="rgba(13,21,40,0.8)" strokeWidth={2} />
+                          <Cell 
+                            key={`cell-${index}`} 
+                            fill={entry.color} 
+                            stroke={isDark ? "#1D1D1D" : "#FFFFFF"} 
+                            strokeWidth={2} 
+                          />
                         ))}
                       </Pie>
                       <Tooltip contentStyle={activeTooltipStyle} />
@@ -839,31 +945,47 @@ export default function Dashboard() {
 
                   {/* Center callout */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span className="text-2xl font-black text-slate-900 dark:text-white">{totalMissingCount}</span>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Gaps</span>
+                    <span className={`text-2xl font-black ${
+                      isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                    }`}>{totalMissingCount}</span>
+                    <span className={`text-[10px] uppercase font-bold tracking-wider ${
+                      isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                    }`}>Total Gaps</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200 dark:border-white/5 text-center">
+                <div className={`grid grid-cols-3 gap-2 pt-3 border-t text-center ${
+                  isDark ? 'border-[rgba(198,161,106,0.15)]' : 'border-[#DCCBB1]'
+                }`}>
                   {pieData.map((item, idx) => (
-                    <div key={idx} className="glass p-2 rounded-xl border border-slate-200 dark:border-white/5">
+                    <div key={idx} className={`p-2 rounded-xl border ${
+                      isDark 
+                        ? 'bg-[#252525] border-[rgba(198,161,106,0.18)]' 
+                        : 'bg-[#F0E7D9] border-[#DCCBB1]'
+                    }`}>
                       <div className="flex items-center justify-center gap-1.5 mb-0.5">
                         <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{item.name.replace(' Priority', '')}</span>
+                        <span className={`text-[11px] font-semibold ${
+                          isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                        }`}>{item.name.replace(' Priority', '')}</span>
                       </div>
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">{item.value}</span>
+                      <span className={`text-sm font-bold ${
+                        isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                      }`}>{item.value}</span>
                     </div>
                   ))}
                 </div>
               </div>
             ) : (
               <div className="h-56 flex flex-col items-center justify-center text-center p-4">
-                <CheckCircle2 className="w-8 h-8 text-emerald-500/80 dark:text-emerald-400/60 mb-2" />
-                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No missing skills detected</p>
-                <p className="text-xs text-slate-500 mt-1 max-w-xs">
+                <CheckCircle2 className={`w-8 h-8 mb-2 ${isDark ? 'text-[#C6A16A]' : 'text-[#7E5824]'}`} />
+                <p className={`text-sm font-semibold ${isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}`}>No missing skills detected</p>
+                <p className={`text-xs mt-1 max-w-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
                   Your profile meets the target role requirements or analysis has not been calculated yet.
                 </p>
-                <Link to="/skill-gap" className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 mt-3 font-medium">
+                <Link to="/skill-gap" className={`text-xs mt-3 font-medium ${
+                  isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                }`}>
                   Review Skill Gap Analysis &rarr;
                 </Link>
               </div>
@@ -878,13 +1000,19 @@ export default function Dashboard() {
           SECTION 4: AI CAREER INSIGHTS
           ========================================================================= */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between px-1">
+        <div className={`flex items-center justify-between rounded-2xl transition-all ${
+          isDark ? 'px-1 mb-1' : 'bg-[#FFFCF6]/90 backdrop-blur-sm border border-[#DCCBB1] shadow-xs px-4 py-2.5 mb-2'
+        }`}>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Zap className="w-5 h-5 text-indigo-400" />
+            <h2 className={`font-display text-xl font-bold flex items-center gap-2 ${
+              isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+            }`}>
+              <Zap className={`w-5 h-5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
               AI Career Insights
             </h2>
-            <p className="text-xs text-slate-400">Actionable intelligence for bridgeable skill deficits, curated resources, and structured actions</p>
+            <p className={`text-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
+              Actionable intelligence for bridgeable skill deficits, curated resources, and structured actions
+            </p>
           </div>
         </div>
 
@@ -896,7 +1024,6 @@ export default function Dashboard() {
               title="Prioritized Missing Skills" 
               subtitle="Ranked by target role deficit impact"
               icon={AlertCircle}
-              variant="default"
               badge={totalMissingCount > 0 ? `${totalMissingCount} Identified` : 'None'}
             >
               {gap?.missing_skills_prioritized && gap.missing_skills_prioritized.length > 0 ? (
@@ -904,25 +1031,41 @@ export default function Dashboard() {
                   {gap.missing_skills_prioritized.map((item, idx) => {
                     const isHigh = item.importance === 'high';
                     const isMedium = item.importance === 'medium';
+                    const isSelected = activeSkillFilter.toLowerCase() === item.skill.toLowerCase();
+
                     return (
                       <div 
                         key={idx}
                         onClick={() => setActiveSkillFilter(item.skill)}
                         className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group ${
-                          activeSkillFilter.toLowerCase() === item.skill.toLowerCase()
-                            ? 'bg-indigo-500/20 border-indigo-500/40 shadow-[0_0_15px_rgba(99,102,241,0.2)]'
-                            : 'glass border-white/5 hover:border-white/20 hover:bg-white/[0.04]'
+                          isSelected
+                            ? isDark
+                              ? 'bg-[#C6A16A]/20 border-[#C6A16A]/50 shadow-sm'
+                              : 'bg-[#986D32]/15 border-[#986D32]/50 shadow-sm'
+                            : isDark
+                              ? 'bg-[#252525] border-[rgba(198,161,106,0.18)] hover:border-[#C6A16A]/40'
+                              : 'bg-[#F0E7D9] border-[#DCCBB1] hover:border-[#986D32]/40'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <span className={`w-2 h-2 rounded-full shrink-0 ${
-                            isHigh ? 'bg-rose-500' : isMedium ? 'bg-amber-500' : 'bg-indigo-400'
+                            isHigh 
+                              ? isDark ? 'bg-[#C6A16A]' : 'bg-[#986D32]'
+                              : isMedium 
+                                ? isDark ? 'bg-[#D4AF78]' : 'bg-[#C6A16A]'
+                                : isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
                           }`} />
                           <div>
-                            <span className="font-bold text-sm text-slate-900 dark:text-white block group-hover:text-indigo-500 dark:group-hover:text-indigo-300 transition-colors">
+                            <span className={`font-bold text-sm block transition-colors ${
+                              isDark 
+                                ? 'text-[#F5F0E8] group-hover:text-[#D4AF78]' 
+                                : 'text-[#202333] group-hover:text-[#7E5824]'
+                            }`}>
                               {item.skill}
                             </span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className={`text-[11px] ${
+                              isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                            }`}>
                               Impact: -{item.points || 10} pts
                             </span>
                           </div>
@@ -930,10 +1073,14 @@ export default function Dashboard() {
 
                         <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                           isHigh 
-                            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' 
+                            ? isDark ? 'bg-[#C6A16A]/20 text-[#D4AF78] border-[#C6A16A]/40' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
                             : isMedium 
-                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' 
-                              : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                              ? isDark 
+                                ? 'bg-[#D4AF78]/15 text-[#D4AF78] border-[#D4AF78]/30' 
+                                : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
+                              : isDark 
+                                ? 'bg-[#252525] text-[#B5ADA1] border-[rgba(198,161,106,0.2)]' 
+                                : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1]'
                         }`}>
                           {item.importance}
                         </span>
@@ -944,7 +1091,9 @@ export default function Dashboard() {
                   <div className="pt-2 text-center">
                     <button 
                       onClick={() => setActiveSkillFilter('all')}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors underline"
+                      className={`text-xs transition-colors underline ${
+                        isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                      }`}
                     >
                       Show all recommended resources
                     </button>
@@ -952,9 +1101,11 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="py-12 text-center">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-500/80 dark:text-emerald-400/60 mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No Critical Gaps Detected</p>
-                  <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+                  <CheckCircle2 className={`w-10 h-10 mx-auto mb-2 ${
+                    isDark ? 'text-[#C6A16A]' : 'text-[#7E5824]'
+                  }`} />
+                  <p className={`text-sm font-semibold ${isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}`}>No Critical Gaps Detected</p>
+                  <p className={`text-xs mt-1 max-w-xs mx-auto ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
                     Your evaluated competency matches or exceeds all baseline criteria for {profile.preferred_role || 'the target role'}.
                   </p>
                 </div>
@@ -968,9 +1119,10 @@ export default function Dashboard() {
               title="Personalized Learning Recommendations" 
               subtitle="Curated courses, verified documentations, and certifications"
               icon={BookOpen}
-              variant="default"
               headerRight={
-                <Link to="/skill-gap" className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+                <Link to="/skill-gap" className={`text-xs font-semibold flex items-center gap-1 ${
+                  isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                }`}>
                   Full Catalog &rarr;
                 </Link>
               }
@@ -978,13 +1130,17 @@ export default function Dashboard() {
               {Object.keys(recommendations).length > 0 ? (
                 <div className="space-y-4">
                   {/* Skill filter pills */}
-                  <div className="flex flex-wrap gap-2 pb-2 border-b border-white/5">
+                  <div className={`flex flex-wrap gap-2 pb-2 border-b ${
+                    isDark ? 'border-[rgba(198,161,106,0.15)]' : 'border-[#DCCBB1]'
+                  }`}>
                     <button
                       onClick={() => setActiveSkillFilter('all')}
                       className={`text-xs px-3 py-1 rounded-full font-semibold transition-all border ${
                         activeSkillFilter === 'all'
-                          ? 'bg-indigo-500 text-white border-indigo-400 shadow-sm'
-                          : 'glass border-white/10 text-slate-400 hover:text-white'
+                          ? 'bg-gradient-to-r from-[#C6A16A] to-[#B58B52] text-[#111111] font-bold border-[#D4AF78]/40 shadow-sm'
+                          : isDark
+                            ? 'bg-[#252525] text-[#B5ADA1] hover:text-[#F5F0E8] border-[rgba(198,161,106,0.2)]'
+                            : 'bg-[#F0E7D9] text-[#625B50] hover:text-[#202333] border-[#DCCBB1]'
                       }`}
                     >
                       All Skills ({Object.keys(recommendations).length})
@@ -995,8 +1151,10 @@ export default function Dashboard() {
                         onClick={() => setActiveSkillFilter(sk)}
                         className={`text-xs px-3 py-1 rounded-full font-semibold transition-all border ${
                           activeSkillFilter.toLowerCase() === sk.toLowerCase()
-                            ? 'bg-indigo-500 text-white border-indigo-400 shadow-sm'
-                            : 'glass border-white/10 text-slate-400 hover:text-white'
+                            ? 'bg-gradient-to-r from-[#C6A16A] to-[#B58B52] text-[#111111] font-bold border-[#D4AF78]/40 shadow-sm'
+                            : isDark
+                              ? 'bg-[#252525] text-[#B5ADA1] hover:text-[#F5F0E8] border-[rgba(198,161,106,0.2)]'
+                              : 'bg-[#F0E7D9] text-[#625B50] hover:text-[#202333] border-[#DCCBB1]'
                         }`}
                       >
                         {sk}
@@ -1013,29 +1171,45 @@ export default function Dashboard() {
                           target="_blank" 
                           rel="noreferrer" 
                           key={`${skillKey}-${rIdx}`} 
-                          className="glass p-4 rounded-2xl hover:border-indigo-500/40 hover:bg-white/[0.04] transition-all flex flex-col justify-between group border border-white/5"
+                          className={`p-4 rounded-2xl border transition-all flex flex-col justify-between group ${
+                            isDark
+                              ? 'bg-[#252525] border-[rgba(198,161,106,0.18)] hover:border-[#C6A16A]/50'
+                              : 'bg-[#FFFCF6] border-[#DCCBB1] hover:border-[#986D32]/50 hover:bg-[#F0E7D9] shadow-xs'
+                          }`}
                         >
                           <div>
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-[10px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-full">
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                isDark ? 'bg-[#C6A16A]/15 text-[#D4AF78] border-[#C6A16A]/30' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
+                              }`}>
                                 {skillKey}
                               </span>
-                              <span className="text-[10px] font-medium text-slate-400">
+                              <span className={`text-[10px] font-medium ${
+                                isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                              }`}>
                                 {res.difficulty || 'All levels'}
                               </span>
                             </div>
 
-                            <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-white transition-colors line-clamp-2 mb-1">
+                            <h4 className={`font-bold text-sm transition-colors line-clamp-2 mb-1 ${
+                              isDark 
+                                ? 'text-[#F5F0E8] group-hover:text-[#D4AF78]' 
+                                : 'text-[#202333] group-hover:text-[#7E5824]'
+                            }`}>
                               {res.title}
                             </h4>
                           </div>
 
-                          <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 mt-2">
-                            <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-[11px]">
-                              <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                          <div className={`flex items-center justify-between pt-3 border-t text-xs mt-2 ${
+                            isDark ? 'border-[rgba(198,161,106,0.15)] text-[#B5ADA1]' : 'border-[#DCCBB1] text-[#625B50]'
+                          }`}>
+                            <span className="flex items-center gap-1.5 text-[11px]">
+                              <Layers className={`w-3.5 h-3.5 ${isDark ? 'text-[#C6A16A]' : 'text-[#7E5824]'}`} />
                               {res.provider || 'Resource'}
                             </span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 text-[11px] group-hover:underline">
+                            <span className={`font-semibold flex items-center gap-1 text-[11px] group-hover:underline ${
+                              isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                            }`}>
                               Launch <ExternalLink className="w-3 h-3" />
                             </span>
                           </div>
@@ -1046,9 +1220,11 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="py-12 text-center">
-                  <BookOpen className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No Learning Recommendations Pending</p>
-                  <p className="text-xs text-slate-500 mt-1">Run Skill Gap Analysis on your profile to generate targeted resources.</p>
+                  <BookOpen className={`w-10 h-10 mx-auto mb-2 ${
+                    isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                  }`} />
+                  <p className={`text-sm font-semibold ${isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}`}>No Learning Recommendations Pending</p>
+                  <p className={`text-xs mt-1 ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>Run Skill Gap Analysis on your profile to generate targeted resources.</p>
                 </div>
               )}
             </DashboardCard>
@@ -1061,13 +1237,16 @@ export default function Dashboard() {
           title="Recommended Next Actions" 
           subtitle="Chronological execution plan generated from gap points and resource durations"
           icon={Calendar}
-          variant="default"
         >
           {actionPlan.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400 text-xs uppercase tracking-wider">
+                  <tr className={`border-b font-display text-xs uppercase tracking-wider ${
+                    isDark 
+                      ? 'border-[rgba(198,161,106,0.25)] text-[#D4AF78]' 
+                      : 'border-[#DCCBB1] text-[#7E5824] font-bold'
+                  }`}>
                     <th className="pb-3 px-3 font-semibold">Status</th>
                     <th className="pb-3 px-3 font-semibold">Timeline</th>
                     <th className="pb-3 px-3 font-semibold">Task & Recommended Material</th>
@@ -1075,7 +1254,9 @@ export default function Dashboard() {
                     <th className="pb-3 px-3 font-semibold">Est. Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 text-sm">
+                <tbody className={`divide-y text-sm ${
+                  isDark ? 'divide-[rgba(198,161,106,0.15)]' : 'divide-[#DCCBB1]'
+                }`}>
                   {actionPlan.slice(0, 6).map((plan, idx) => {
                     const status = getPlanStatus(plan, idx);
                     const isDone = status === 'Completed';
@@ -1084,8 +1265,10 @@ export default function Dashboard() {
                     return (
                       <tr 
                         key={idx} 
-                        className={`hover:bg-white/[0.02] transition-colors group ${
+                        className={`transition-colors group ${
                           isDone ? 'opacity-60' : ''
+                        } ${
+                          isDark ? 'hover:bg-[#252525]/60' : 'hover:bg-[#F0E7D9]/60'
                         }`}
                       >
                         <td className="py-3 px-3 whitespace-nowrap">
@@ -1096,21 +1279,33 @@ export default function Dashboard() {
                           >
                             <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border transition-all flex items-center gap-1 ${
                               isDone 
-                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' 
+                                ? isDark
+                                  ? 'bg-[#C6A16A]/20 text-[#D4AF78] border-[#C6A16A]/40' 
+                                  : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
                                 : isInProg 
-                                  ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 animate-pulse' 
-                                  : 'bg-white/5 text-slate-400 border-white/10 hover:border-white/20'
+                                  ? isDark
+                                    ? 'bg-[#C6A16A]/20 text-[#D4AF78] border-[#C6A16A]/40 animate-pulse'
+                                    : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold animate-pulse'
+                                  : isDark
+                                    ? 'bg-[#252525] text-[#B5ADA1] border-[rgba(198,161,106,0.2)]'
+                                    : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1]'
                             }`}>
-                              {isDone ? <Check className="w-3 h-3 text-emerald-400" /> : isInProg ? <Play className="w-2.5 h-2.5 fill-current" /> : null}
+                              {isDone ? <Check className="w-3 h-3" /> : isInProg ? <Play className="w-2.5 h-2.5 fill-current" /> : null}
                               {status}
                             </span>
                           </button>
                         </td>
-                        <td className="py-3 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                        <td className={`py-3 px-3 font-bold whitespace-nowrap ${
+                          isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                        }`}>
                           Week {plan.week}
                         </td>
                         <td className="py-3 px-3">
-                          <span className={`text-slate-800 dark:text-slate-200 block ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}>
+                          <span className={`block ${
+                            isDone 
+                              ? isDark ? 'line-through text-[#B5ADA1]' : 'line-through text-[#625B50]' 
+                              : isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                          }`}>
                             {formatTaskTitle(plan.task)}
                           </span>
                           {plan.resource_url && (
@@ -1118,7 +1313,9 @@ export default function Dashboard() {
                               href={plan.resource_url} 
                               target="_blank" 
                               rel="noreferrer" 
-                              className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 inline-flex items-center gap-1 mt-0.5 opacity-80 group-hover:opacity-100 transition-opacity"
+                              className={`text-xs inline-flex items-center gap-1 mt-0.5 transition-opacity ${
+                                isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                              }`}
                             >
                               Open material <ArrowUpRight className="w-3 h-3" />
                             </a>
@@ -1127,13 +1324,19 @@ export default function Dashboard() {
                         <td className="py-3 px-3 whitespace-nowrap">
                           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                             isHigh 
-                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' 
-                              : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                              ? isDark
+                                ? 'bg-[#C6A16A]/20 text-[#D4AF78] border-[#C6A16A]/40' 
+                                : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
+                              : isDark
+                                ? 'bg-[#D4AF78]/15 text-[#D4AF78] border-[#D4AF78]/30'
+                                : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
                           }`}>
                             {plan.priority || 'medium'}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-slate-400 text-xs whitespace-nowrap">
+                        <td className={`py-3 px-3 text-xs whitespace-nowrap ${
+                          isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'
+                        }`}>
                           {plan.estimated_hours ? `${plan.estimated_hours}h` : 'Self-paced'}
                         </td>
                       </tr>
@@ -1143,7 +1346,7 @@ export default function Dashboard() {
               </table>
             </div>
           ) : (
-            <div className="py-8 text-center text-slate-500 text-sm">
+            <div className={`py-8 text-center text-sm ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
               No immediate actions scheduled. All verified milestones are up to date!
             </div>
           )}
@@ -1155,15 +1358,23 @@ export default function Dashboard() {
           SECTION 5: CAREER ROADMAP (4 SEQUENTIAL STAGES)
           ========================================================================= */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between px-1">
+        <div className={`flex items-center justify-between rounded-2xl transition-all ${
+          isDark ? 'px-1 mb-1' : 'bg-[#FFFCF6]/90 backdrop-blur-sm border border-[#DCCBB1] shadow-xs px-4 py-2.5 mb-2'
+        }`}>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Award className="w-5 h-5 text-emerald-400" />
+            <h2 className={`font-display text-xl font-bold flex items-center gap-2 ${
+              isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+            }`}>
+              <Award className={`w-5 h-5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
               Career Roadmap
             </h2>
-            <p className="text-xs text-slate-400">Structured progression through the 4 stages of job readiness</p>
+            <p className={`text-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
+              Structured progression through the 4 stages of job readiness
+            </p>
           </div>
-          <Link to="/skill-gap" className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+          <Link to="/skill-gap" className={`text-xs font-semibold flex items-center gap-1 ${
+            isDark ? 'text-[#D4AF78] hover:text-[#F5F0E8]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+          }`}>
             Track Roadmap &rarr;
           </Link>
         </div>
@@ -1191,20 +1402,32 @@ export default function Dashboard() {
 
         <div className="lg:col-span-1 space-y-6">
           {/* System Health */}
-          <DashboardCard title="System Health" icon={ShieldCheck} variant="default">
+          <DashboardCard title="System Health" icon={ShieldCheck}>
             <div className="space-y-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-700 dark:text-slate-300">Platform Status</span>
-                <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className={isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}>Platform Status</span>
+                <span className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+                  isDark ? 'bg-[#C6A16A]/15 text-[#D4AF78] border-[#C6A16A]/30' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold'
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                    isDark ? 'bg-[#C6A16A]' : 'bg-[#986D32]'
+                  }`} />
                   {systemHealth.status || 'All Systems Online'}
                 </span>
               </div>
-              <div className="pt-2 border-t border-slate-200 dark:border-white/5">
-                <span className="text-xs text-slate-500 dark:text-slate-400 block mb-2">Integrated Micro-Engines:</span>
+              <div className={`pt-2 border-t ${
+                isDark ? 'border-[rgba(198,161,106,0.15)]' : 'border-[#DCCBB1]'
+              }`}>
+                <span className={`text-xs block mb-2 ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
+                  Integrated Micro-Engines:
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(systemHealth.services || ["NLP Engine", "ML Scorer", "DB Sync"]).map((svc, i) => (
-                    <span key={i} className="text-[11px] bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
+                    <span key={i} className={`text-[11px] px-2.5 py-1 rounded-lg font-medium border ${
+                      isDark 
+                        ? 'bg-[#252525] border-[rgba(198,161,106,0.2)] text-[#F5F0E8]' 
+                        : 'bg-[#F0E7D9] border-[#DCCBB1] text-[#202333]'
+                    }`}>
                       {svc}
                     </span>
                   ))}
@@ -1214,20 +1437,22 @@ export default function Dashboard() {
           </DashboardCard>
 
           {/* Recent Activity */}
-          <DashboardCard title="Recent Activity" icon={Bell} variant="default">
+          <DashboardCard title="Recent Activity" icon={Bell}>
             <div className="space-y-3">
               {recentActivity.length > 0 ? (
                 recentActivity.map((act, idx) => (
                   <div key={idx} className="flex items-start gap-3">
-                    <div className="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
+                    <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                      isDark ? 'bg-[#C6A16A]' : 'bg-[#986D32]'
+                    }`} />
                     <div>
-                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{act.action}</p>
-                      <p className="text-[11px] text-slate-500">{act.time}</p>
+                      <p className={`text-xs font-semibold ${isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'}`}>{act.action}</p>
+                      <p className={`text-[11px] ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>{act.time}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-slate-500 italic">No recent log entries.</p>
+                <p className={`text-xs italic ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>No recent log entries.</p>
               )}
             </div>
           </DashboardCard>
@@ -1236,25 +1461,33 @@ export default function Dashboard() {
 
 
       {/* =========================================================================
-          RESUME UPLOAD / RE-ANALYZE MODAL (Preserves all upload functionality)
+          RESUME UPLOAD / RE-ANALYZE MODAL
           ========================================================================= */}
       <AnimatePresence>
         {uploadModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="glass-card p-8 rounded-3xl max-w-lg w-full border border-white/15 relative overflow-hidden"
+              className={`p-8 rounded-3xl max-w-lg w-full border relative overflow-hidden shadow-2xl ${
+                isDark 
+                  ? 'bg-[#1D1D1D] border-[rgba(198,161,106,0.3)] text-[#F5F0E8]' 
+                  : 'bg-[#FFFCF6] border-[#DCCBB1] text-[#202333]'
+              }`}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <UploadCloud className="w-5 h-5 text-indigo-400" />
+                <h3 className={`font-display text-xl font-bold flex items-center gap-2 ${
+                  isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                }`}>
+                  <UploadCloud className={`w-5 h-5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                   NLP Resume Analyzer
                 </h3>
                 <button 
                   onClick={() => { setUploadModalOpen(false); setUploadStep('idle'); setFile(null); }}
-                  className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+                  className={`p-1 rounded-lg transition-colors ${
+                    isDark ? 'text-[#B5ADA1] hover:text-[#F5F0E8] hover:bg-[#252525]' : 'text-[#625B50] hover:text-[#202333] hover:bg-[#F0E7D9]'
+                  }`}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1262,16 +1495,24 @@ export default function Dashboard() {
 
               {uploadStep === 'idle' && (
                 <div>
-                  <p className="text-xs text-slate-400 mb-6">
+                  <p className={`text-xs mb-6 ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
                     Upload your PDF resume. Our NLP pipeline extracts technical skills, projects, and experiences to refresh your Unified Competency vector.
                   </p>
 
-                  <div className="border-2 border-dashed border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center bg-white/[0.02] hover:bg-white/[0.04] transition-colors mb-4">
-                    <UploadCloud className="w-12 h-12 text-indigo-400 mb-3 opacity-80" />
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
+                  <div className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center transition-colors mb-4 ${
+                    isDark 
+                      ? 'border-[rgba(198,161,106,0.3)] bg-[#252525] hover:bg-[#252525]/80' 
+                      : 'border-[#DCCBB1] bg-[#F0E7D9] hover:bg-[#F0E7D9]/80'
+                  }`}>
+                    <UploadCloud className={`w-12 h-12 mb-3 opacity-90 ${
+                      isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                    }`} />
+                    <p className={`text-sm font-semibold mb-1 ${
+                      isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                    }`}>
                       {file ? file.name : 'Select or drop your PDF resume here'}
                     </p>
-                    <p className="text-xs text-slate-500 mb-4">Accepts PDF documents up to 10MB</p>
+                    <p className={`text-xs mb-4 ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>Accepts PDF documents up to 10MB</p>
 
                     <input 
                       type="file" 
@@ -1282,15 +1523,19 @@ export default function Dashboard() {
                     />
                     <label 
                       htmlFor="dashboard-modal-upload" 
-                      className="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-2 rounded-xl text-xs cursor-pointer border border-white/10 transition-colors"
+                      className={`font-semibold px-6 py-2 rounded-xl text-xs cursor-pointer border transition-colors ${
+                        isDark 
+                          ? 'bg-[#1D1D1D] hover:bg-[#252525] text-[#F5F0E8] border-[rgba(198,161,106,0.3)]' 
+                          : 'bg-[#FFFCF6] hover:bg-[#F0E7D9] text-[#202333] border-[#DCCBB1]'
+                      }`}
                     >
                       {file ? 'Change File' : 'Browse Computer'}
                     </label>
                   </div>
 
                   {uploadError && (
-                    <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
+                    <div className="mb-4 p-3 rounded-xl bg-[#A04A4A]/15 border border-[#A04A4A]/30 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-[#A04A4A]" />
                       <span>{uploadError}</span>
                     </div>
                   )}
@@ -1299,7 +1544,9 @@ export default function Dashboard() {
                     <button
                       type="button"
                       onClick={() => { setUploadModalOpen(false); setFile(null); }}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                        isDark ? 'text-[#B5ADA1] hover:text-[#F5F0E8]' : 'text-[#625B50] hover:text-[#202333]'
+                      }`}
                     >
                       Cancel
                     </button>
@@ -1307,7 +1554,7 @@ export default function Dashboard() {
                       type="button"
                       onClick={handleProcessUpload}
                       disabled={!file}
-                      className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold px-6 py-2 rounded-xl text-xs transition-all shadow-[0_0_20px_rgba(79,70,229,0.3)]"
+                      className="bg-gradient-to-r from-[#C6A16A] to-[#B58B52] disabled:opacity-50 text-[#111111] font-bold px-6 py-2 rounded-xl text-xs transition-all shadow-md border border-[#D4AF78]/40"
                     >
                       Process & Analyze
                     </button>
@@ -1317,11 +1564,15 @@ export default function Dashboard() {
 
               {(uploadStep === 'uploading' || uploadStep === 'analyzing') && (
                 <div className="py-12 flex flex-col items-center text-center">
-                  <Loader2 className="w-12 h-12 text-indigo-400 animate-spin mb-4" />
-                  <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
+                  <Loader2 className={`w-12 h-12 animate-spin mb-4 ${
+                    isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                  }`} />
+                  <h4 className={`font-display text-lg font-bold mb-1 ${
+                    isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                  }`}>
                     {uploadStep === 'uploading' ? 'Extracting NLP Resume Entities...' : 'Computing Multi-Model Compatibility...'}
                   </h4>
-                  <p className="text-xs text-slate-400 max-w-xs">
+                  <p className={`text-xs max-w-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>
                     Normalizing skill ontologies and preparing vectors for XGBoost and TF-IDF matching.
                   </p>
                 </div>
@@ -1329,9 +1580,13 @@ export default function Dashboard() {
 
               {uploadStep === 'complete' && (
                 <div className="py-12 flex flex-col items-center text-center">
-                  <CheckCircle2 className="w-12 h-12 text-emerald-400 mb-4 animate-bounce" />
-                  <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Analysis Complete!</h4>
-                  <p className="text-xs text-slate-400">Dashboard is synchronizing with updated competency scores.</p>
+                  <CheckCircle2 className={`w-12 h-12 mb-4 animate-bounce ${
+                    isDark ? 'text-[#C6A16A]' : 'text-[#7E5824]'
+                  }`} />
+                  <h4 className={`font-display text-lg font-bold mb-1 ${
+                    isDark ? 'text-[#F5F0E8]' : 'text-[#202333]'
+                  }`}>Analysis Complete!</h4>
+                  <p className={`text-xs ${isDark ? 'text-[#B5ADA1]' : 'text-[#625B50]'}`}>Dashboard is synchronizing with updated competency scores.</p>
                 </div>
               )}
             </motion.div>
@@ -1342,4 +1597,3 @@ export default function Dashboard() {
     </div>
   );
 }
-

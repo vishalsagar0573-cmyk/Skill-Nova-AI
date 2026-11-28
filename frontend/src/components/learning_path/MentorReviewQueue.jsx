@@ -7,8 +7,10 @@ import {
 } from 'lucide-react';
 import { getPendingReviews, reviewEvidence } from '../../services/api';
 import { EvidenceBadge } from './EvidenceDrawer';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete }) {
+  const { isDark } = useTheme();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoadingId, setActionLoadingId] = useState(null);
@@ -102,21 +104,21 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-          className="w-screen max-w-2xl bg-[#0D121F] border-l border-white/10 shadow-2xl flex flex-col justify-between"
+          className={`w-screen max-w-2xl shadow-2xl flex flex-col justify-between ${isDark ? "bg-[#171717] border-l border-[#B88952]/30 text-[#F5F0E8]" : "bg-[#FFFCF6] border-l border-[#DCCBB1] text-[#202333]"}`}
         >
           {/* Header */}
-          <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="p-6 border-b border-[#B88952]/20 flex items-center justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#7965FF]" />
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#7965FF]">
+                <Shield className={`w-4 h-4 ${isDark ? "text-[#D4AF78]" : "text-[#7E5824]"}`} />
+                <span className={`text-[10px] font-extrabold uppercase tracking-widest ${isDark ? "text-[#D4AF78]" : "text-[#7E5824]"}`}>
                   Mentor & Faculty Review Portal
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#7965FF]/20 text-[#9B8AFF] border border-[#7965FF]/40">
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${isDark ? "bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/40" : "bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30"}`}>
                   {reviews.length} Pending
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Student Evidence Review Queue</h3>
+              <h3 className="text-xl font-bold font-display text-[#202333] dark:text-[#F3EBDD]">Student Evidence Review Queue</h3>
             </div>
 
             <div className="flex items-center gap-2">
@@ -124,13 +126,13 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                 onClick={loadPendingReviews}
                 disabled={loading}
                 title="Refresh Queue"
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-600 dark:text-slate-400 hover:text-white transition-all disabled:opacity-50"
+                className="p-2 rounded-xl bg-white/5 hover:bg-[#B88952]/20 text-[#625B50] dark:text-[#A7A29A] hover:text-[#F3EBDD] transition-all disabled:opacity-50 border border-transparent hover:border-[#B88952]/30"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
               <button
                 onClick={onClose}
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-600 dark:text-slate-400 hover:text-white transition-all"
+                className="p-2 rounded-xl bg-white/5 hover:bg-[#B88952]/20 text-[#625B50] dark:text-[#A7A29A] hover:text-[#F3EBDD] transition-all border border-transparent hover:border-[#B88952]/30"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -147,22 +149,28 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
             )}
 
             {successMsg && (
-              <div className="p-3.5 rounded-xl bg-[#42CFA5]/15 border border-[#42CFA5]/30 text-[#42CFA5] text-xs flex items-center gap-2">
-                <Check className="w-4 h-4 flex-shrink-0" />
+              <div className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
+                isDark 
+                  ? 'bg-[#B88952]/20 border-[#D4AF78]/40 text-[#D4AF78]' 
+                  : 'bg-[#7E5824]/10 border-[#7E5824]/30 text-[#7E5824] font-semibold'
+              }`}>
+                <Check className="w-4 h-4 flex-shrink-0 text-current" />
                 <span>{successMsg}</span>
               </div>
             )}
 
             {loading ? (
               <div className="py-16 text-center space-y-3">
-                <div className="w-8 h-8 border-2 border-[#7965FF]/20 border-t-[#7965FF] rounded-full animate-spin mx-auto" />
-                <p className="text-xs text-slate-600 dark:text-slate-400">Loading departmental review queue...</p>
+                <div className={`w-8 h-8 border-2 rounded-full animate-spin mx-auto ${
+                  isDark ? 'border-[#B88952]/20 border-t-[#D4AF78]' : 'border-[#7E5824]/20 border-t-[#7E5824]'
+                }`} />
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Loading departmental review queue...</p>
               </div>
             ) : reviews.length === 0 ? (
-              <div className="py-16 text-center space-y-3 glass-card rounded-2xl p-8 border border-white/5">
-                <CheckCircle2 className="w-10 h-10 text-[#42CFA5] mx-auto opacity-80" />
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">Queue All Clear!</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+              <div className={`py-16 text-center space-y-3 rounded-2xl p-8 border ${isDark ? "border-[#B88952]/20 bg-[#222222]/50" : "border-[#DCCBB1] bg-[#FFFCF6]"}`}>
+                <CheckCircle2 className={`w-10 h-10 mx-auto ${isDark ? 'text-[#D4AF78] opacity-80' : 'text-[#7E5824]'}`} />
+                <h4 className="text-base font-bold font-display text-[#202333] dark:text-[#F3EBDD]">Queue All Clear!</h4>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A] max-w-sm mx-auto">
                   No evidence submissions are currently pending review in your assigned department.
                 </p>
               </div>
@@ -178,26 +186,26 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                   return (
                     <motion.div
                       key={actionKey || idx}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 1, y: 0 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="glass-card rounded-2xl p-5 border border-white/10 space-y-4 hover:border-white/20 transition-all"
+                      className={`rounded-2xl p-5 border space-y-4 transition-all shadow-sm ${isDark ? "border-[#B88952]/20 bg-[#222222]/70 hover:border-[#D4AF78]/40" : "border-[#DCCBB1] bg-[#FFFCF6] hover:border-[#986D32]/40"}`}
                     >
                       {/* Student & Skill Header */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#B88952]/15">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7965FF]/30 to-[#42CFA5]/30 border border-white/10 flex items-center justify-center text-white text-xs font-bold">
+                          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center text-xs font-bold font-display ${isDark ? "bg-[#B88952]/20 border-[#D4AF78]/30 text-[#D4AF78]" : "bg-[#7E5824]/10 border-[#7E5824]/30 text-[#7E5824]"}`}>
                             {item.student_name ? item.student_name.charAt(0).toUpperCase() : 'S'}
                           </div>
                           <div>
-                            <div className="text-sm font-bold text-slate-900 dark:text-white">
+                            <div className="text-sm font-bold text-[#202333] dark:text-[#F3EBDD]">
                               {item.student_name || `Student #${studentId}`}
                             </div>
-                            <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                            <div className="text-[11px] text-[#625B50] dark:text-[#A7A29A] flex items-center gap-1.5">
                               <span>{item.student_email}</span>
                               {item.department && (
                                 <>
                                   <span>•</span>
-                                  <span className="text-slate-700 dark:text-slate-300 capitalize">{item.department}</span>
+                                  <span className="text-[#202333] dark:text-[#DCCDB8] capitalize">{item.department}</span>
                                 </>
                               )}
                             </div>
@@ -205,7 +213,7 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                          <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${isDark ? "bg-[#171717] border-[#B88952]/20 text-[#DCCDB8]" : "bg-[#F0E7D9] border-[#DCCBB1] text-[#202333]"}`}>
                             {item.target_role || 'Career Track'}
                           </span>
                           <EvidenceBadge status={item.status || 'Pending Review'} />
@@ -215,21 +223,23 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                       {/* Skill Milestone & Evidence Link */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white">
+                          <span className="text-xs font-bold text-[#202333] dark:text-[#F3EBDD]">
                             {item.canonical_skill || item.title || item.skill_identifier}
                           </span>
-                          <span className="text-[10px] uppercase font-bold text-[#7965FF]">
+                          <span className={`text-[10px] uppercase font-bold ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`}>
                             {item.task_type === 'capstone' ? 'Capstone Project' : 'Curriculum Step'}
                           </span>
                         </div>
 
                         {item.url && (
-                          <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-center justify-between gap-3 text-xs">
-                            <div className="flex items-center gap-2 truncate text-slate-800 dark:text-slate-300">
+                          <div className={`p-3 rounded-xl border flex items-center justify-between gap-3 text-xs ${
+                            isDark ? 'bg-[#171717]/80 border-[#B88952]/20' : 'bg-[#FFFCF6] border-[#DCCBB1]'
+                          }`}>
+                            <div className="flex items-center gap-2 truncate text-[#202333] dark:text-[#DCCDB8]">
                               {item.url.includes('github.com') ? (
-                                <Github className="w-3.5 h-3.5 text-[#7965FF] dark:text-[#9B8AFF] flex-shrink-0" />
+                                <Github className={`w-3.5 h-3.5 flex-shrink-0 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                               ) : (
-                                <Globe className="w-3.5 h-3.5 text-[#42CFA5] flex-shrink-0" />
+                                <Globe className="w-3.5 h-3.5 text-[#B88952] flex-shrink-0" />
                               )}
                               <span className="truncate font-mono text-[11px]">{item.url}</span>
                             </div>
@@ -238,27 +248,27 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                               href={item.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-900 dark:text-white text-[11px] font-semibold flex items-center gap-1 transition-all flex-shrink-0"
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-all flex-shrink-0 border ${isDark ? "bg-white/5 hover:bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/25" : "bg-[#F0E7D9] hover:bg-[#EAE2D5] text-[#202333] border-[#DCCBB1]"}`}
                             >
                               <span>Inspect</span>
-                              <ExternalLink className="w-3 h-3 text-slate-600 dark:text-slate-400" />
+                              <ExternalLink className="w-3 h-3 text-[#B88952]" />
                             </a>
                           </div>
                         )}
 
                         {/* Student Notes */}
                         {item.notes && (
-                          <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.01] border border-slate-200 dark:border-white/5 text-xs text-slate-600 dark:text-slate-400">
-                            <span className="font-semibold text-slate-800 dark:text-slate-300 block mb-1">Student Notes:</span>
+                          <div className={`p-3 rounded-xl border text-xs ${isDark ? "bg-[#171717]/60 border-[#B88952]/15 text-[#A7A29A]" : "bg-[#F0E7D9] border-[#DCCBB1] text-[#625B50]"}`}>
+                            <span className="font-semibold text-[#202333] dark:text-[#DCCDB8] block mb-1">Student Notes:</span>
                             <p className="leading-relaxed whitespace-pre-wrap">{item.notes}</p>
                           </div>
                         )}
 
                         {/* Automated Heuristics Summary */}
                         {item.heuristics && (
-                          <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#7965FF]/[0.04] border border-slate-200 dark:border-[#7965FF]/20 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                          <div className={`p-2.5 rounded-xl border text-[11px] flex items-center justify-between ${isDark ? "bg-[#171717]/80 border-[#B88952]/20 text-[#DCCDB8]" : "bg-[#F0E7D9] border-[#DCCBB1] text-[#202333]"}`}>
                             <span>Automated Pre-checks:</span>
-                            <span className="text-[#42CFA5] font-semibold">
+                            <span className={`font-semibold ${isDark ? "text-[#D4AF78]" : "text-[#7E5824]"}`}>
                               {item.heuristics.message || 'DNS Pinned • HTTPS Verified • 0 SSRF Risks'}
                             </span>
                           </div>
@@ -267,7 +277,7 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
 
                       {/* Reviewer Feedback Input */}
                       <div className="space-y-1.5 pt-1">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#625B50] dark:text-[#A7A29A]">
                           Reviewer Assessment Notes
                         </label>
                         <textarea
@@ -278,7 +288,7 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                             setReviewerNotesMap(prev => ({ ...prev, [actionKey]: val }));
                           }}
                           placeholder="Provide constructive feedback, verification notes, or reason if rejected..."
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-[#7965FF] transition-all resize-none"
+                          className="w-full px-3 py-2 rounded-xl bg-[#171717] border border-[#B88952]/25 text-[#F3EBDD] placeholder-[#A7A29A]/50 text-xs focus:outline-none focus:border-[#D4AF78] transition-all resize-none"
                         />
                       </div>
 
@@ -287,7 +297,7 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                         <button
                           disabled={isActionLoading}
                           onClick={() => handleReviewAction(item, 'Rejected')}
-                          className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50"
+                          className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-[#F16C83] border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           <span>Reject Submission</span>
@@ -296,12 +306,12 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
                         <button
                           disabled={isActionLoading}
                           onClick={() => handleReviewAction(item, 'Approved')}
-                          className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#42CFA5] to-[#2EAA84] hover:from-[#3BB893] hover:to-[#289674] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md shadow-[#42CFA5]/20 disabled:opacity-50"
+                          className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold border border-[#D4AF78]/40 transition-all flex items-center gap-1.5 shadow-[0_4px_16px_rgba(184,137,82,0.3)] disabled:opacity-50"
                         >
                           {isActionLoading ? (
                             <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                           ) : (
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                           )}
                           <span>Approve & Platform-Verify</span>
                         </button>
@@ -314,7 +324,9 @@ export default function MentorReviewQueue({ isOpen, onClose, onReviewComplete })
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-white/10 bg-black/20 text-center text-[11px] text-slate-600 dark:text-slate-400">
+          <div className={`p-4 border-t text-center text-[11px] ${
+            isDark ? 'border-[#B88952]/20 bg-[#111111] text-[#A7A29A]' : 'border-[#DCCBB1] bg-[#F8F4EC] text-[#625B50]'
+          }`}>
             Authorizations are enforced at the departmental level with strict fail-closed security.
           </div>
         </motion.div>

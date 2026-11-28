@@ -6,50 +6,76 @@ import {
   ShieldCheck, FileText, ArrowRight, Check
 } from 'lucide-react';
 import { submitStepEvidence, submitCapstoneEvidence } from '../../services/api';
+import { useTheme } from '../../context/ThemeContext';
 
 export const EvidenceBadge = ({ status }) => {
+  const { isDark } = useTheme();
   const normalized = status || 'Not Submitted';
 
   switch (normalized) {
     case 'Verified':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#42CFA5]/15 text-[#42CFA5] border border-[#42CFA5]/30">
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+          isDark 
+            ? 'bg-[#42CFA5]/15 text-[#42CFA5] border-[#42CFA5]/30' 
+            : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
+        }`}>
           <CheckCircle2 className="w-3.5 h-3.5" />
           <span>Verified</span>
         </span>
       );
     case 'Pending Review':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+          isDark 
+            ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' 
+            : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'
+        }`}>
           <Clock className="w-3.5 h-3.5" />
           <span>Pending Review</span>
         </span>
       );
     case 'Submitted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+          isDark 
+            ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30' 
+            : 'bg-blue-500/10 text-blue-800 border border-blue-500/30'
+        }`}>
           <Send className="w-3.5 h-3.5" />
           <span>Submitted</span>
         </span>
       );
     case 'Rejected':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+          isDark 
+            ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' 
+            : 'bg-rose-500/10 text-rose-800 border border-rose-500/30'
+        }`}>
           <AlertTriangle className="w-3.5 h-3.5" />
           <span>Rejected</span>
         </span>
       );
     case 'Inconclusive':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+          isDark 
+            ? 'bg-purple-500/15 text-purple-400 border border-purple-500/30' 
+            : 'bg-purple-500/10 text-purple-800 border border-purple-500/30'
+        }`}>
           <HelpCircle className="w-3.5 h-3.5" />
           <span>Inconclusive</span>
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/5 text-slate-600 dark:text-slate-400 border border-white/10">
-          <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+          isDark 
+            ? 'bg-white/5 text-[#A7A29A] border-white/10' 
+            : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1]'
+        }`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-white/40' : 'bg-[#625B50]'}`} />
           <span>Not Submitted</span>
         </span>
       );
@@ -57,6 +83,7 @@ export const EvidenceBadge = ({ status }) => {
 };
 
 export default function EvidenceDrawer({ isOpen, onClose, targetItem, onSuccess }) {
+  const { isDark } = useTheme();
   if (!isOpen || !targetItem) return null;
 
   const isCapstone = targetItem.task_type === 'capstone' || targetItem.isCapstone;
@@ -189,10 +216,14 @@ export default function EvidenceDrawer({ isOpen, onClose, targetItem, onSuccess 
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-          className="w-screen max-w-md bg-[#0D121F] border-l border-white/10 shadow-2xl flex flex-col justify-between"
+          className={`w-screen max-w-md shadow-2xl flex flex-col justify-between ${
+            isDark 
+              ? 'bg-[#171717] border-l border-[rgba(198,161,106,0.3)] text-[#F5F0E8]' 
+              : 'bg-[#FFFCF6] border-l border-[#DCCBB1] text-[#202333]'
+          }`}
         >
           {/* Header */}
-          <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="p-6 border-b border-[#DCCBB1] dark:border-white/10 flex items-center justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#7965FF]">
@@ -462,7 +493,7 @@ export default function EvidenceDrawer({ isOpen, onClose, targetItem, onSuccess 
           </div>
 
           {/* Footer Info */}
-          <div className="p-4 border-t border-white/10 bg-black/20 text-center text-[11px] text-slate-600 dark:text-slate-400">
+          <div className="p-4 border-t border-[#DCCBB1] dark:border-white/10 bg-[#F8F4EC] dark:bg-black/20 text-center text-[11px] text-[#625B50] dark:text-slate-400">
             Evidence is validated with DNS pinning & SSRF protections. Final promotion requires faculty approval.
           </div>
         </motion.div>

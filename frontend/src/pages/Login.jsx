@@ -69,22 +69,22 @@ export default function Login() {
             ========================================================================= */}
         <div className="lg:col-span-7 flex flex-col justify-center items-start text-left space-y-6">
           {/* Category Pill Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-primary/10 border border-primary/25 text-primary dark:text-blue-300 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-primary dark:text-blue-300" />
-            <span>AI-Powered Career Platform</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-[#7E5824]/10 border border-[#7E5824]/30 text-[#7E5824] dark:bg-[#B88952]/15 dark:border-[#B88952]/30 dark:text-[#D4AF78] shadow-sm">
+            <Sparkles className="w-3.5 h-3.5 text-[#7E5824] dark:text-[#D4AF78]" />
+            <span>AI-Powered Career Intelligence</span>
           </div>
 
           {/* Three-Tier Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-display tracking-tight text-[#202333] dark:text-[#F3EBDD] leading-[1.1]">
             Build Skills.<br />
             Track Growth.<br />
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-cyan-400 dark:via-blue-400 dark:to-purple-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#7E5824] via-[#76501F] to-[#7E5824] dark:from-[#D4AF78] dark:via-[#F3EBDD] dark:to-[#B88952] bg-clip-text text-transparent font-black">
               Land Opportunities.
             </span>
           </h1>
 
           {/* Platform Description */}
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+          <p className="text-base sm:text-lg text-[#3B3833] font-medium dark:text-[#A7A29A] max-w-xl leading-relaxed">
             Your all-in-one platform for skill development, resume analysis, career prediction, and placement readiness.
           </p>
 
@@ -99,22 +99,28 @@ export default function Login() {
             ========================================================================= */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end w-full">
           <div 
-            className={`w-full max-w-[460px] rounded-3xl p-8 sm:p-10 border transition-all duration-300 relative overflow-hidden backdrop-blur-xl ${
-              isDark
-                ? 'bg-[#10172A]/90 border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)]'
-                : 'bg-white border-slate-200/90 shadow-[0_16px_40px_rgba(37,99,235,0.08)]'
+            className={`w-full max-w-[460px] rounded-3xl p-8 sm:p-10 border relative overflow-hidden backdrop-blur-xl transition-all ${
+              isDark 
+                ? 'bg-[#171717]/85 border-[#B88952]/25 shadow-[0_20px_60px_rgba(0,0,0,0.8)] text-[#F3EBDD]'
+                : 'bg-[#FFFCF6] border-[#DCCBB1] shadow-[0_20px_50px_rgba(32,35,51,0.08)] text-[#202333]'
             }`}
           >
             {/* Subtle card top glow */}
-            <div className="absolute top-[-25%] right-[-25%] w-56 h-56 bg-primary/10 rounded-full blur-[60px] pointer-events-none" />
+            <div className={`absolute top-[-25%] right-[-25%] w-56 h-56 rounded-full blur-[60px] pointer-events-none ${
+              isDark ? 'bg-[#B88952]/10' : 'bg-[#986D32]/10'
+            }`} />
 
             {/* Brand Logo Header */}
             <div className="flex flex-col items-center text-center mb-6">
               <SkillNovaLogo size="lg" />
-              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-3">
+              <h2 className={`text-2xl font-extrabold font-display tracking-tight mt-3 ${
+                isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'
+              }`}>
                 Log in to your account
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className={`text-xs mt-1 ${
+                isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+              }`}>
                 Enter your credentials to access your dashboard
               </p>
             </div>
@@ -124,7 +130,7 @@ export default function Login() {
               <motion.div 
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 px-4 py-3 rounded-xl mb-5 flex items-center gap-3 text-xs leading-relaxed"
+                className="bg-rose-500/10 border border-rose-500/30 text-[#F16C83] px-4 py-3 rounded-xl mb-5 flex items-center gap-3 text-xs leading-relaxed"
               >
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{error}</span>
@@ -159,14 +165,22 @@ export default function Login() {
                     type="checkbox" 
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 dark:border-white/20 text-primary focus:ring-primary/40 bg-slate-100 dark:bg-white/5 cursor-pointer" 
+                    className={`w-4 h-4 rounded cursor-pointer ${
+                      isDark 
+                        ? 'border-[#B88952]/30 text-[#B88952] focus:ring-[#D4AF78]/40 bg-[#222222]' 
+                        : 'border-[#DCCBB1] text-[#986D32] focus:ring-[#986D32]/40 bg-[#FFFFFF]'
+                    }`} 
                   />
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Remember me</span>
+                  <span className={`text-xs font-semibold ${
+                    isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+                  }`}>Remember me</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setForgotPasswordModal(true)}
-                  className="text-xs font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer"
+                  className={`text-xs font-semibold hover:underline cursor-pointer transition-colors ${
+                    isDark ? 'text-[#D4AF78] hover:text-[#F3EBDD]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                  }`}
                 >
                   Forgot password?
                 </button>
@@ -181,11 +195,15 @@ export default function Login() {
             </form>
 
             {/* Sign-Up Switch Link */}
-            <p className="text-center text-xs text-slate-600 dark:text-slate-400 mt-6 font-medium">
+            <p className={`text-center text-xs mt-6 font-medium ${
+              isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+            }`}>
               Don't have an account?{' '}
               <Link 
                 to="/register" 
-                className="font-bold text-primary dark:text-blue-400 hover:underline underline-offset-4 transition-colors"
+                className={`font-bold hover:underline underline-offset-4 transition-colors ${
+                  isDark ? 'text-[#D4AF78] hover:text-[#F3EBDD]' : 'text-[#7E5824] hover:text-[#202333] font-semibold'
+                }`}
               >
                 Sign up here
               </Link>

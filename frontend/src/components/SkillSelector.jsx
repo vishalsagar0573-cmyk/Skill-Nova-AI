@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Check, Plus, X, Sparkles, AlertCircle, Layers } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export const SKILL_CATEGORIES = {
   Programming: [
@@ -55,6 +56,7 @@ export default function SkillSelector({
   placeholder = 'Search skills (e.g. Python, React, SQL)...',
   customPlaceholder = 'Enter a custom skill (e.g. Spring Boot)'
 }) {
+  const { isDark } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [customInput, setCustomInput] = useState('');
@@ -203,25 +205,27 @@ export default function SkillSelector({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-4 md:p-5">
+    <div className="space-y-4 rounded-2xl bg-[#222222]/80 border border-[#B88952]/25 p-4 md:p-5">
       {/* Label and Selected Counter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-white/5 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#B88952]/20 pb-3">
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#7965FF]" />
-          <label className="text-xs font-bold text-slate-900 dark:text-white tracking-wide uppercase">
+          <Layers className="w-4 h-4 text-[#B88952]" />
+          <label className="text-xs font-bold text-slate-900 dark:text-[#F3EBDD] tracking-wide uppercase font-display">
             {label}
           </label>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#7965FF]/15 text-[#9B8AFF] border border-[#7965FF]/30">
+          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+            isDark ? 'bg-[#B88952]/15 text-[#D4AF78] border-[#B88952]/30' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30'
+          }`}>
             {selectedSkills.length} selected
           </span>
           {selectedSkills.length > 0 && (
             <button
               type="button"
               onClick={handleClearAll}
-              className="text-[11px] text-slate-600 dark:text-slate-400 hover:text-[#F16C83] transition-colors"
+              className="text-[11px] text-[#625B50] dark:text-[#A7A29A] hover:text-[#F16C83] transition-colors"
               title="Clear all selections"
             >
               Clear all
@@ -232,19 +236,19 @@ export default function SkillSelector({
 
       {/* Search Input Bar */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#625B50] dark:text-[#A7A29A]" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={placeholder}
-          className="w-full pl-10 pr-9 py-2.5 text-xs bg-slate-50 dark:bg-[#0D1224]/80 border border-slate-200 dark:border-white/10 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#929BB2]/60 focus:border-[#7965FF] focus:outline-none focus:ring-1 focus:ring-[#7965FF]/40 transition-all"
+          className="w-full pl-10 pr-9 py-2.5 text-xs bg-slate-50 dark:bg-[#171717] border border-slate-200 dark:border-[#B88952]/25 rounded-xl text-slate-900 dark:text-[#F3EBDD] placeholder-slate-400 dark:placeholder-[#A7A29A]/70 focus:border-[#D4AF78] focus:outline-none focus:ring-1 focus:ring-[#D4AF78]/40 transition-all"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-0.5 rounded-md"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#625B50] dark:text-[#A7A29A] hover:text-slate-900 dark:hover:text-[#F3EBDD] p-0.5 rounded-md"
             title="Clear search"
           >
             <X className="w-3.5 h-3.5" />
@@ -266,14 +270,16 @@ export default function SkillSelector({
               }}
               className={`px-3 py-1.5 rounded-xl whitespace-nowrap font-medium transition-all text-xs flex items-center gap-1.5 ${
                 isActive
-                  ? 'bg-[#7965FF] text-white shadow-[0_0_12px_rgba(121,101,255,0.35)] font-semibold scale-[1.02]'
-                  : 'bg-slate-100 dark:bg-white/[0.03] text-slate-600 dark:text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/5 border border-slate-200 dark:border-slate-200 dark:border-white/5'
+                  ? 'bg-gradient-to-r from-[#B88952] to-[#A07340] text-[#F3EBDD] shadow-[0_2px_10px_rgba(184,137,82,0.3)] font-semibold border border-[#D4AF78]/40 scale-[1.02]'
+                  : 'bg-slate-100 dark:bg-[#171717]/80 text-slate-600 dark:text-[#DCCDB8] hover:text-[#F3EBDD] hover:bg-[#35291F] border border-slate-200 dark:border-[#B88952]/20'
               }`}
             >
               <span>{cat}</span>
               {cat !== 'All' && (
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  isActive ? 'bg-primary text-white' : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-600 dark:text-slate-400'
+                  isActive 
+                    ? isDark ? 'bg-[#35291F] text-[#D4AF78]' : 'bg-[#7E5824]/10 text-[#7E5824]' 
+                    : isDark ? 'bg-[#222222] text-[#A7A29A]' : 'bg-[#F0E7D9] text-[#625B50]'
                 }`}>
                   {SKILL_CATEGORIES[cat]?.length || 0}
                 </span>
@@ -284,14 +290,14 @@ export default function SkillSelector({
       </div>
 
       {/* Available Skill Chips Grid/Flex */}
-      <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#080B18]/60 border border-slate-200 dark:border-white/5 min-h-[110px] max-h-[210px] overflow-y-auto">
+      <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#171717]/90 border border-slate-200 dark:border-[#B88952]/25 min-h-[110px] max-h-[210px] overflow-y-auto">
         {searchQuery.trim() && (
-          <div className="mb-2.5 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-white/5 pb-1.5">
+          <div className="mb-2.5 flex items-center justify-between text-[11px] text-slate-600 dark:text-[#A7A29A] border-b border-slate-200 dark:border-[#B88952]/15 pb-1.5">
             <span>Search results across all categories ({displayedSkills.length})</span>
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="text-[#7965FF] hover:underline"
+              className={`hover:underline font-semibold ${isDark ? "text-[#D4AF78]" : "text-[#7E5824]"}`}
             >
               Reset search
             </button>
@@ -309,11 +315,11 @@ export default function SkillSelector({
                   onClick={() => handleToggleSkill(skill)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer select-none ${
                     selected
-                      ? 'bg-gradient-to-r from-[#7965FF] to-[#6854EA] text-white border border-[#7965FF] shadow-[0_0_12px_rgba(121,101,255,0.35)] font-semibold scale-[1.02]'
-                      : 'bg-slate-100 dark:bg-white/[0.04] text-slate-800 dark:text-white border border-slate-200 dark:border-slate-200 dark:border-white/10 hover:border-[#7965FF]/40 hover:bg-[#7965FF]/10 hover:text-white'
+                      ? 'bg-gradient-to-r from-[#B88952] to-[#A07340] text-[#F3EBDD] border border-[#D4AF78]/60 shadow-[0_2px_10px_rgba(184,137,82,0.25)] font-semibold scale-[1.02]'
+                      : 'bg-slate-100 dark:bg-[#222222]/80 text-slate-800 dark:text-[#DCCDB8] border border-slate-200 dark:border-[#B88952]/25 hover:border-[#D4AF78]/60 hover:bg-[#35291F] hover:text-[#F3EBDD]'
                   }`}
                 >
-                  {selected && <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />}
+                  {selected && <Check className="w-3.5 h-3.5 text-[#F3EBDD] stroke-[2.5]" />}
                   <span>{skill}</span>
                 </button>
               );
@@ -321,10 +327,10 @@ export default function SkillSelector({
           </div>
         ) : (
           <div className="py-6 text-center">
-            <p className="text-xs text-slate-600 dark:text-slate-400 italic mb-1">
+            <p className="text-xs text-slate-600 dark:text-[#A7A29A] italic mb-1">
               No matching {type} found for "{searchQuery}".
             </p>
-            <p className="text-[11px] text-[#9B8AFF]">
+            <p className={`text-[11px] font-medium ${isDark ? "text-[#D4AF78]" : "text-[#7E5824]"}`}>
               You can add it below as a custom {type === 'skills' ? 'skill' : 'technology'}.
             </p>
           </div>
@@ -343,12 +349,16 @@ export default function SkillSelector({
             }}
             onKeyDown={handleCustomKeyDown}
             placeholder={customPlaceholder}
-            className="flex-1 px-3.5 py-2 text-xs bg-slate-50 dark:bg-[#0D1224]/80 border border-slate-200 dark:border-white/10 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#929BB2]/60 focus:border-[#7965FF] focus:outline-none focus:ring-1 focus:ring-[#7965FF]/40 transition-all"
+            className="flex-1 px-3.5 py-2 text-xs bg-slate-50 dark:bg-[#171717] border border-slate-200 dark:border-[#B88952]/25 rounded-xl text-slate-900 dark:text-[#F3EBDD] placeholder-slate-400 dark:placeholder-[#A7A29A]/70 focus:border-[#D4AF78] focus:outline-none focus:ring-1 focus:ring-[#D4AF78]/40 transition-all"
           />
           <button
             type="button"
             onClick={handleAddCustomSkill}
-            className="px-4 py-2 rounded-xl bg-[#7965FF]/20 hover:bg-[#7965FF]/30 text-[#7965FF] dark:text-[#9B8AFF] hover:text-[#6854EA] dark:hover:text-white border border-[#7965FF]/30 font-semibold text-xs transition-all flex items-center gap-1.5 shrink-0"
+            className={`px-4 py-2 rounded-xl font-semibold text-xs transition-all flex items-center gap-1.5 shrink-0 border ${
+              isDark
+                ? 'bg-[#B88952]/20 hover:bg-[#B88952]/30 text-[#D4AF78] hover:text-[#F3EBDD] border-[#B88952]/40'
+                : 'bg-[#7E5824]/10 hover:bg-[#7E5824]/20 text-[#7E5824] hover:text-[#202333] border-[#7E5824]/30'
+            }`}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add</span>
@@ -372,29 +382,33 @@ export default function SkillSelector({
       </div>
 
       {/* Selected Skills Section */}
-      <div className="pt-3 border-t border-slate-200 dark:border-white/5 space-y-2.5">
+      <div className="pt-3 border-t border-slate-200 dark:border-[#B88952]/20 space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#42CFA5]" />
+          <span className="text-xs font-semibold text-slate-600 dark:text-[#DCCDB8] flex items-center gap-1.5 font-display">
+            <Sparkles className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
             Selected {type === 'skills' ? 'Skills' : 'Technologies'} ({selectedSkills.length})
           </span>
           {selectedSkills.length > 0 && (
-            <span className="text-[11px] text-slate-600 dark:text-slate-400">Click chip X to remove</span>
+            <span className="text-[11px] text-[#625B50] dark:text-[#A7A29A]">Click chip X to remove</span>
           )}
         </div>
 
         {selectedSkills.length > 0 ? (
-          <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 dark:bg-[#0D1224]/50 border border-slate-200 dark:border-white/5 min-h-[50px] max-h-[140px] overflow-y-auto">
+          <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 dark:bg-[#171717]/90 border border-slate-200 dark:border-[#B88952]/25 min-h-[50px] max-h-[140px] overflow-y-auto">
             {selectedSkills.map((skill, idx) => (
               <span
                 key={`${skill}-${idx}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#7965FF]/15 dark:bg-gradient-to-r dark:from-[#7965FF]/25 dark:to-[#6854EA]/20 border border-[#7965FF]/40 text-slate-900 dark:text-white text-xs font-semibold shadow-[0_0_10px_rgba(121,101,255,0.15)] group"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-[#B88952]/25 to-[#D4AF78]/15 border border-[#B88952]/40 text-slate-900 dark:text-[#F3EBDD] text-xs font-semibold shadow-[0_2px_8px_rgba(184,137,82,0.15)] group"
               >
                 <span>{skill}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveSkill(skill)}
-                  className="p-0.5 rounded-full hover:bg-slate-200 dark:hover:bg-white/20 text-[#7965FF] dark:text-[#9B8AFF] hover:text-[#6854EA] dark:hover:text-white transition-colors"
+                  className={`p-0.5 rounded-full transition-colors ${
+                    isDark 
+                      ? 'hover:bg-[#35291F] text-[#D4AF78] hover:text-[#F3EBDD]' 
+                      : 'hover:bg-[#EAE2D5] text-[#7E5824] hover:text-[#202333]'
+                  }`}
                   title={`Remove ${skill}`}
                 >
                   <X className="w-3 h-3" />
@@ -403,8 +417,8 @@ export default function SkillSelector({
             ))}
           </div>
         ) : (
-          <div className="p-4 rounded-xl bg-white/[0.01] border border-dashed border-slate-200 dark:border-white/10 text-center">
-            <p className="text-xs text-slate-600 dark:text-slate-400 italic">
+          <div className="p-4 rounded-xl bg-white/[0.01] border border-dashed border-slate-200 dark:border-[#B88952]/20 text-center">
+            <p className="text-xs text-[#625B50] dark:text-[#A7A29A] italic">
               No {type} selected yet. Select from the categories above or enter custom {type}.
             </p>
           </div>

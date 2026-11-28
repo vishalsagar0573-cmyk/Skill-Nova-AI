@@ -4,18 +4,21 @@ import { useTheme } from '../../context/ThemeContext';
 
 /**
  * ThemeToggle Component
- * Renders the segmented pill theme switch matching the master visual reference:
- * [ (Moon) Dark | Light (Sun) ]
+ * Renders the segmented pill theme switch: [ (Moon) Dark | Light (Sun) ]
+ * 
+ * - Dark Mode: #252525 background with #C6A16A gold active pill
+ * - Light Mode: #F0E7D9 background with white active pill & #202333 text
+ * - Identical dimensions, padding, font weights, and icon sizes across both themes
  */
 export default function ThemeToggle({ size = 'md', className = '' }) {
-  const { theme, isDark, setTheme } = useTheme();
+  const { isDark, setTheme } = useTheme();
 
   return (
     <div 
-      className={`inline-flex items-center p-1 rounded-full border transition-all select-none ${
+      className={`inline-flex items-center p-1 rounded-full border transition-colors select-none ${
         isDark 
-          ? 'bg-[#12182E] border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.4)]' 
-          : 'bg-slate-100 border-slate-200 shadow-sm'
+          ? 'bg-[#252525] border-[rgba(198,161,106,0.25)]' 
+          : 'bg-[#F0E7D9] border-[#DCCBB1]'
       } ${className}`}
       role="radiogroup"
       aria-label="Color theme selector"
@@ -26,14 +29,14 @@ export default function ThemeToggle({ size = 'md', className = '' }) {
         role="radio"
         aria-checked={isDark}
         onClick={() => setTheme('dark')}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 focus:outline-none ${
           isDark
-            ? 'bg-[#7965FF] text-white shadow-[0_0_12px_rgba(121,101,255,0.45)]'
-            : 'text-slate-400 hover:text-slate-700'
+            ? 'bg-gradient-to-r from-[#C6A16A] to-[#B58B52] text-[#111111] font-bold shadow-sm'
+            : 'text-[#625B50] hover:text-[#202333]'
         }`}
         title="Switch to Dark Theme"
       >
-        <Moon className={`w-3.5 h-3.5 transition-transform duration-200 ${isDark ? 'scale-110' : ''}`} />
+        <Moon className={`w-3.5 h-3.5 transition-transform duration-200 ${isDark ? 'scale-110 text-[#111111]' : ''}`} />
         <span>Dark</span>
       </button>
 
@@ -43,14 +46,14 @@ export default function ThemeToggle({ size = 'md', className = '' }) {
         role="radio"
         aria-checked={!isDark}
         onClick={() => setTheme('light')}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 focus:outline-none ${
           !isDark
-            ? 'bg-white text-slate-900 shadow-sm'
-            : 'text-slate-400 hover:text-white'
+            ? 'bg-[#FFFCF6] text-[#202333] font-bold border border-[#DCCBB1] shadow-sm'
+            : 'text-[#B5ADA1] hover:text-[#F5F0E8]'
         }`}
         title="Switch to Light Theme"
       >
-        <Sun className={`w-3.5 h-3.5 transition-transform duration-200 ${!isDark ? 'scale-110 text-amber-500' : ''}`} />
+        <Sun className={`w-3.5 h-3.5 transition-transform duration-200 ${!isDark ? 'scale-110 text-[#986D32]' : ''}`} />
         <span>Light</span>
       </button>
     </div>

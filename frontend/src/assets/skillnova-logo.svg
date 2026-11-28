@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="100%" height="100%">
+  <defs>
+    <linearGradient id="goldGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2C18D" />
+      <stop offset="50%" stop-color="#C6A16A" />
+      <stop offset="100%" stop-color="#9E733B" />
+    </linearGradient>
+    <linearGradient id="goldGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2DEC0" />
+      <stop offset="60%" stop-color="#D4AF78" />
+      <stop offset="100%" stop-color="#B58B52" />
+    </linearGradient>
+    <linearGradient id="coreGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5E5" />
+      <stop offset="100%" stop-color="#C6A16A" />
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10, 7)">
+    <!-- Tech Octagon Grid -->
+    <path d="M 22,0 L 54,0 L 76,22 L 76,54 L 54,76 L 22,76 L 0,54 L 0,22 Z" 
+          fill="none" stroke="url(#goldGrad1)" stroke-width="1.8" stroke-opacity="0.45" stroke-dasharray="6 3" />
+    <circle cx="22" cy="0" r="2.5" fill="#C6A16A" />
+    <circle cx="54" cy="0" r="2.5" fill="#C6A16A" />
+    <circle cx="76" cy="22" r="2.5" fill="#C6A16A" />
+    <circle cx="76" cy="54" r="2.5" fill="#C6A16A" />
+    <circle cx="54" cy="76" r="2.5" fill="#C6A16A" />
+    <circle cx="22" cy="76" r="2.5" fill="#C6A16A" />
+    <circle cx="0" cy="54" r="2.5" fill="#C6A16A" />
+    <circle cx="0" cy="22" r="2.5" fill="#C6A16A" />
+
+    <!-- Ascending Upper Wing (Career Growth) -->
+    <path d="M 16,26 L 44,8 L 66,8 L 68,30 L 36,44 Z" fill="url(#goldGrad1)" />
+    <path d="M 44,8 L 66,8 L 68,30 Z" fill="url(#goldGrad2)" />
+
+    <!-- Grounding Lower Wing -->
+    <path d="M 60,50 L 32,68 L 10,68 L 8,46 L 40,32 Z" fill="url(#goldGrad1)" />
+    <path d="M 32,68 L 10,68 L 8,46 Z" fill="url(#goldGrad2)" opacity="0.8" />
+
+    <!-- Tech Diamond Center -->
+    <path d="M 28,38 L 38,30 L 48,38 L 38,46 Z" fill="#171717" stroke="url(#goldGrad1)" stroke-width="1.5" />
+
+    <!-- Radiant AI Nova Star -->
+    <polygon points="38,24 42,36 52,38 42,40 38,52 34,40 24,38 34,36" fill="url(#coreGlow)" />
+    <circle cx="38" cy="38" r="1.5" fill="#FFFFFF" />
+
+    <!-- Ascending Trajectory Vector -->
+    <line x1="68" y1="14" x2="77" y2="5" stroke="url(#goldGrad2)" stroke-width="2.5" stroke-linecap="round" />
+    <circle cx="78" cy="4" r="2.5" fill="#D4AF78" />
+
+    <!-- Typography: SkillNova AI -->
+    <text x="88" y="52" 
+          font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+          font-size="44" 
+          font-weight="800" 
+          letter-spacing="-0.5px" 
+          fill="#C6A16A">
+      Skill<tspan fill="#D4AF78">Nova</tspan>
+    </text>
+
+    <!-- AI Pill Badge -->
+    <rect x="290" y="27" width="36" height="22" rx="6" 
+          fill="rgba(198, 161, 106, 0.15)" stroke="url(#goldGrad1)" stroke-width="1.6" />
+    <text x="308" y="43" 
+          font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+          font-size="12" 
+          font-weight="800" 
+          letter-spacing="1px" 
+          fill="#D4AF78" 
+          text-anchor="middle">
+      AI
+    </text>
+  </g>
+</svg>

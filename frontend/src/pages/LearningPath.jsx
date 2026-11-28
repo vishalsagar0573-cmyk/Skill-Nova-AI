@@ -42,9 +42,9 @@ export default function LearningPath() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[75vh] gap-3">
-        <Loader2 className="w-10 h-10 text-[#7965FF] animate-spin" />
-        <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-          Loading Personalized Learning Path...
+        <Loader2 className={`w-10 h-10 animate-spin ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
+        <p className="text-sm font-semibold text-slate-600 dark:text-[#A7A29A]">
+          Loading Personalized Learning Folio...
         </p>
       </div>
     );
@@ -55,16 +55,22 @@ export default function LearningPath() {
       {/* Header & Global Actions */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-xs font-semibold text-blue-600 dark:text-blue-400 mb-2">
-            <BookOpen className="w-3.5 h-3.5 text-blue-500" />
+          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-semibold mb-2 shadow-sm ${
+            isDark 
+              ? 'bg-[#B88952]/15 border-[#B88952]/30 text-[#D4AF78]' 
+              : 'bg-[#7E5824]/10 border-[#7E5824]/30 text-[#7E5824]'
+          }`}>
+            <BookOpen className="w-3.5 h-3.5" />
             <span>Curated Curriculum & Milestone Tracker</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white flex items-center gap-3">
-            Personalized <span className="gradient-text">Learning Path</span>
+          <h1 className="text-3xl md:text-4xl font-extrabold font-display text-slate-900 dark:text-[#F3EBDD] flex items-center gap-3">
+            Personalized <span className="font-display italic gradient-text">Learning Folio</span>
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-1 text-sm md:text-base flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#42CFA5] shrink-0" />
-            <span>Targeting <strong className="text-slate-900 dark:text-white font-semibold">{targetRole}</strong> with verified primary & supplementary resources.</span>
+          <p className={`mt-1 text-sm md:text-base flex items-center gap-2 ${
+            isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+          }`}>
+            <CheckCircle2 className={`w-4 h-4 shrink-0 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
+            <span>Targeting <strong className={`font-semibold ${isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'}`}>{targetRole}</strong> with verified primary & supplementary resources.</span>
           </p>
         </div>
 
@@ -72,15 +78,19 @@ export default function LearningPath() {
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <Link
             to="/skill-gap"
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs md:text-sm font-semibold text-slate-800 dark:text-[#F5F6FF] transition-all flex items-center justify-center gap-2"
+            className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border text-xs md:text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-sm ${
+              isDark 
+                ? 'bg-[#222222]/80 hover:bg-[#222222] border-[#B88952]/30 text-[#DCCDB8] hover:text-[#F3EBDD]' 
+                : 'bg-[#FFFCF6] hover:bg-[#F0E7D9] border-[#DCCBB1] text-[#202333]'
+            }`}
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className={`w-4 h-4 ${isDark ? 'text-[#B88952]' : 'text-[#7E5824]'}`} />
             <span>Back to Skill Gap</span>
           </Link>
 
           <Link
             to="/career-prediction"
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs md:text-sm font-semibold shadow-[0_0_20px_rgba(121,101,255,0.35)] transition-all flex items-center justify-center gap-2"
+            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#986D32] to-[#B58B52] dark:from-[#B88952] dark:to-[#A07340] hover:opacity-95 text-white dark:text-[#F3EBDD] text-xs md:text-sm font-bold border border-[#B58B52]/40 shadow-md transition-all flex items-center justify-center gap-2"
           >
             <Sparkles className="w-4 h-4" />
             <span>AI Career Prediction</span>

@@ -5,7 +5,7 @@ const ThemeContext = createContext();
 const THEME_STORAGE_KEY = 'skillnova_theme';
 
 export function ThemeProvider({ children }) {
-  // Light theme is the authoritative default for first-time visitors
+  // Dark theme is the authoritative default matching the dark dashboard UI
   const [theme, setTheme] = useState(() => {
     try {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
@@ -15,7 +15,7 @@ export function ThemeProvider({ children }) {
     } catch {
       // Fallback if localStorage is inaccessible
     }
-    return 'light';
+    return 'dark';
   });
 
   // Apply theme class synchronously to document element

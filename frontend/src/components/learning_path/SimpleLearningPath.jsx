@@ -10,8 +10,10 @@ import { getLearningPath, updateStepProgress, updateCapstoneStatus } from '../..
 import { AuthContext } from '../../context/AuthContext';
 import EvidenceDrawer, { EvidenceBadge } from './EvidenceDrawer';
 import MentorReviewQueue from './MentorReviewQueue';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
+  const { isDark } = useTheme();
   const { user } = useContext(AuthContext) || {};
   const [learningPath, setLearningPath] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -170,43 +172,49 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
   const getTypeIcon = (type) => {
     switch (type) {
       case 'Course':
-        return <GraduationCap className="w-3.5 h-3.5 text-[#7965FF]" />;
+        return <GraduationCap className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />;
       case 'Documentation':
-        return <FileText className="w-3.5 h-3.5 text-[#42CFA5]" />;
+        return <FileText className={`w-3.5 h-3.5 ${isDark ? 'text-[#B88952]' : 'text-[#986D32]'}`} />;
       case 'Platform':
-        return <Globe className="w-3.5 h-3.5 text-[#F5B94C]" />;
+        return <Globe className={`w-3.5 h-3.5 ${isDark ? 'text-[#DCCDB8]' : 'text-[#625B50]'}`} />;
       default:
-        return <BookOpen className="w-3.5 h-3.5 text-[#9B8AFF]" />;
+        return <BookOpen className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />;
     }
   };
 
   const getDifficultyBadge = (difficulty) => {
     const diff = (difficulty || 'Beginner').toLowerCase();
     if (diff === 'beginner') {
-      return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+      return isDark 
+        ? 'bg-[#B88952]/15 text-[#D4AF78] border-[#B88952]/30'
+        : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30 font-bold';
     }
     if (diff === 'intermediate') {
-      return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+      return isDark
+        ? 'bg-[#D4AF78]/15 text-[#F3EBDD] border-[#D4AF78]/40'
+        : 'bg-[#986D32]/10 text-[#7E5824] border-[#986D32]/30 font-bold';
     }
-    return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+    return isDark
+      ? 'bg-[#F16C83]/15 text-[#F16C83] border-[#F16C83]/30'
+      : 'bg-rose-500/10 text-rose-800 border-rose-500/30 font-bold';
   };
 
   if (loading) {
     return (
-      <div className="glass-card rounded-3xl p-8 border border-white/[0.08] flex flex-col items-center justify-center min-h-[300px] text-center">
-        <div className="w-10 h-10 border-4 border-[#7965FF]/20 border-t-[#7965FF] rounded-full animate-spin mb-4" />
-        <p className="text-sm font-semibold text-slate-900 dark:text-white">Generating Your Simple Learning Path...</p>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Sequencing verified resources and practical milestones</p>
+      <div className="glass-card rounded-3xl p-8 border border-border flex flex-col items-center justify-center min-h-[300px] text-center shadow-lg">
+        <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin mb-4" />
+        <p className="text-sm font-semibold font-display text-text-main">Generating Your Interactive Learning Folio...</p>
+        <p className="text-xs text-text-secondary mt-1">Sequencing verified resources and practical milestones</p>
       </div>
     );
   }
 
   if (!learningPath) {
     return (
-      <div className="glass-card rounded-3xl p-8 border border-white/[0.08] text-center">
-        <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-        <h4 className="text-base font-bold text-slate-900 dark:text-white">No Learning Path Generated</h4>
-        <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto mt-1 mb-4">
+      <div className="glass-card rounded-3xl p-8 border border-border text-center shadow-lg">
+        <AlertCircle className="w-10 h-10 text-primary mx-auto mb-3" />
+        <h4 className="text-base font-bold font-display text-text-main">No Learning Path Generated</h4>
+        <p className="text-xs text-text-secondary max-w-md mx-auto mt-1 mb-4">
           Please run a Skill Gap analysis first to identify missing competencies for {targetRole || 'your chosen role'}.
         </p>
       </div>
@@ -228,64 +236,78 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
   return (
     <div className="space-y-6">
       {/* Header Metric & Progress Summary */}
-      <div className="glass-card rounded-3xl p-6 md:p-8 border border-white/[0.08] relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#7965FF]/10 to-[#42CFA5]/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+      <div className="glass-card rounded-3xl p-6 md:p-8 border border-border shadow-lg relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-primary/10 to-secondary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
         
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#7965FF]/15 text-[#9B8AFF] border border-[#7965FF]/30 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#7965FF]" />
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary border border-primary/30 flex items-center gap-1.5 shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
                 {target_role}
               </span>
               {is_role_ready ? (
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#42CFA5]/15 text-[#42CFA5] border border-[#42CFA5]/30 flex items-center gap-1.5">
+                <span className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5 ${
+                  isDark
+                    ? 'bg-[#B88952]/20 text-[#F3EBDD] border-[#D4AF78]/40'
+                    : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
+                }`}>
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Role Ready
                 </span>
               ) : (
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-slate-600 dark:text-slate-400 border border-white/10">
+                <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                  isDark
+                    ? 'bg-white/5 text-[#A7A29A] border-white/10'
+                    : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1]'
+                }`}>
                   {total_steps - completed_steps} Remaining Step{total_steps - completed_steps !== 1 ? 's' : ''}
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-600 dark:text-slate-400 border border-white/10 flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#42CFA5]" />
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-1 ${
+                isDark
+                  ? 'bg-white/5 text-[#A7A29A] border-white/10'
+                  : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1]'
+              }`}>
+                <Clock className={`w-3 h-3 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                 {total_estimated_hours}h Curated Material
               </span>
               {isMentorUser && (
                 <button
                   onClick={() => setIsReviewQueueOpen(true)}
-                  className="px-3.5 py-1 rounded-full text-xs font-bold bg-[#7965FF]/20 hover:bg-[#7965FF]/30 text-white border border-[#7965FF]/40 flex items-center gap-1.5 transition-all shadow-sm"
+                  className="px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] border border-[#D4AF78]/40 flex items-center gap-1.5 transition-all shadow-sm"
                   title="Open Mentor Evidence Review Queue"
                 >
-                  <Shield className="w-3.5 h-3.5 text-[#9B8AFF]" />
+                  <Shield className="w-3.5 h-3.5 text-[#F3EBDD]" />
                   <span>Mentor Review Queue</span>
                 </button>
               )}
             </div>
 
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              Interactive Simple Learning Path
+            <h3 className="text-2xl font-black font-display text-[#202333] dark:text-[#F3EBDD] tracking-tight">
+              Interactive Learning Folio
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xl">
+            <p className="text-xs text-[#625B50] dark:text-[#A7A29A] mt-1 max-w-xl leading-relaxed">
               A sequenced, step-by-step roadmap from core prerequisites to hands-on capstone execution. 
               Each required step is fulfilled by completing its primary resource or any verified alternative.
             </p>
           </div>
 
           {/* Path Completion Gauge */}
-          <div className="flex items-center gap-5 p-4 rounded-2xl bg-white/[0.02] border border-white/5 min-w-[280px]">
+          <div className={`flex items-center gap-5 p-4 rounded-2xl border min-w-[280px] shadow-sm ${
+            isDark ? 'bg-[#252525]/80 border-[rgba(198,161,106,0.2)]' : 'bg-[#FFFCF6] border-[#DCCBB1]'
+          }`}>
             <div className="relative w-16 h-16 flex-shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path
-                  className="text-white/10"
+                  className={isDark ? "text-white/10" : "text-gray-200"}
                   strokeWidth="3.5"
                   stroke="currentColor"
                   fill="none"
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-[#42CFA5] transition-all duration-700 ease-out"
+                  className="text-primary transition-all duration-700 ease-out"
                   strokeDasharray={`${path_progress_percentage}, 100`}
                   strokeWidth="3.5"
                   strokeLinecap="round"
@@ -294,26 +316,26 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
               </svg>
-              <span className="absolute text-xs font-bold text-slate-900 dark:text-white">
+              <span className="absolute text-xs font-bold text-text-main">
                 {Math.round(path_progress_percentage)}%
               </span>
             </div>
 
             <div className="space-y-1">
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
+              <div className="text-xs font-bold text-text-main">
                 {completed_steps} of {total_steps} Steps Finished
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-2">
+              <div className="text-[11px] text-text-secondary flex items-center gap-2">
                 <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-[#42CFA5]" /> {completed_steps} Done
+                  <span className="w-2 h-2 rounded-full bg-primary" /> {completed_steps} Done
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-[#7965FF]" /> {in_progress_steps} In Progress
+                  <span className="w-2 h-2 rounded-full bg-secondary" /> {in_progress_steps} In Progress
                 </span>
               </div>
-              <div className="w-36 h-1.5 rounded-full bg-white/10 overflow-hidden mt-1">
+              <div className={`w-36 h-1.5 rounded-full overflow-hidden mt-1 ${isDark ? 'bg-white/10' : 'bg-gray-200'}`}>
                 <div 
-                  className="h-full bg-gradient-to-r from-[#7965FF] to-[#42CFA5] transition-all duration-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-500 rounded-full"
                   style={{ width: `${path_progress_percentage}%` }}
                 />
               </div>
@@ -332,17 +354,25 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
       {/* Role Ready Celebration Banner */}
       {is_role_ready && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
+          initial={{ opacity: 1, scale: 1 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="p-6 rounded-3xl bg-gradient-to-r from-[#42CFA5]/15 via-[#7965FF]/15 to-[#42CFA5]/10 border border-[#42CFA5]/30 flex items-start sm:items-center gap-4"
+          className={`p-6 rounded-3xl border flex items-start sm:items-center gap-4 shadow-lg ${
+            isDark
+              ? 'bg-gradient-to-r from-[#B88952]/20 via-[#35291F]/60 to-[#B88952]/10 border-[#D4AF78]/40'
+              : 'bg-gradient-to-r from-[#7E5824]/10 via-[#F0E7D9] to-[#7E5824]/10 border-[#DCCBB1]'
+          }`}
         >
-          <div className="p-3 rounded-2xl bg-[#42CFA5]/20 text-[#42CFA5] border border-[#42CFA5]/40 flex-shrink-0">
+          <div className={`p-3 rounded-2xl border flex-shrink-0 ${
+            isDark
+              ? 'bg-[#B88952]/30 text-[#D4AF78] border-[#D4AF78]/40'
+              : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30'
+          }`}>
             <Award className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">All Foundational Competencies Mastered!</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-              Your profile currently satisfies all required benchmark skills for <strong className="text-slate-900 dark:text-white">{target_role}</strong>. 
+            <h4 className="text-base font-bold font-display text-[#202333] dark:text-[#F3EBDD]">All Foundational Competencies Mastered!</h4>
+            <p className="text-xs text-[#625B50] dark:text-[#A7A29A] mt-0.5 leading-relaxed">
+              Your profile currently satisfies all required benchmark skills for <strong className="text-[#202333] dark:text-[#F3EBDD] font-bold">{target_role}</strong>. 
               Complete the practical capstone milestone below to assemble production portfolio evidence for recruiters.
             </p>
           </div>
@@ -359,44 +389,48 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
           return (
             <motion.div
               key={stage.stage}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 1, y: 0 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-card rounded-3xl p-6 md:p-8 border border-white/[0.08]"
+              className="glass-card rounded-3xl p-6 md:p-8 border border-border shadow-lg"
             >
               {/* Stage Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-[#B88952]/15">
                 <div className="flex items-center gap-3">
-                  <div className={`p-2.5 rounded-2xl border flex items-center justify-center font-black text-sm ${
+                  <div className={`p-2.5 rounded-2xl border flex items-center justify-center font-black text-sm font-display ${
                     isStageFinished
-                      ? 'bg-[#42CFA5]/15 border-[#42CFA5]/30 text-[#42CFA5]'
-                      : 'bg-[#7965FF]/15 border-[#7965FF]/30 text-[#9B8AFF]'
+                      ? isDark ? 'bg-[#B88952]/25 border-[#D4AF78]/50 text-[#D4AF78]' : 'bg-[#7E5824]/10 border-[#7E5824]/40 text-[#7E5824]'
+                      : isDark ? 'bg-[#B88952]/15 border-[#B88952]/30 text-[#D4AF78]' : 'bg-[#F0E7D9] border-[#DCCBB1] text-[#7E5824]'
                   }`}>
-                    {isStageFinished ? <Check className="w-4 h-4" /> : `0${stage.stage}`}
+                    {isStageFinished ? <Check className={`w-4 h-4 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} /> : `0${stage.stage}`}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-600 dark:text-slate-400">
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#625B50] dark:text-[#A7A29A]">
                         Stage {stage.stage}
                       </span>
                       {isStageFinished && (
-                        <span className="text-[10px] font-bold text-[#42CFA5] bg-[#42CFA5]/10 px-2 py-0.5 rounded-full border border-[#42CFA5]/20">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          isDark ? 'text-[#D4AF78] bg-[#B88952]/15 border-[#B88952]/30' : 'text-[#7E5824] bg-[#7E5824]/10 border-[#7E5824]/30'
+                        }`}>
                           Complete
                         </span>
                       )}
                     </div>
-                    <h4 className="text-lg font-bold text-slate-900 dark:text-white">{stage.title}</h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{stage.description}</p>
+                    <h4 className="text-lg font-bold font-display text-[#202333] dark:text-[#F3EBDD]">{stage.title}</h4>
+                    <p className="text-xs text-[#625B50] dark:text-[#A7A29A] mt-0.5">{stage.description}</p>
                   </div>
                 </div>
 
-                <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 sm:text-right">
+                <div className="text-xs font-semibold text-[#625B50] dark:text-[#A7A29A] sm:text-right">
                   <span>{stageCompletedCount} of {stageSteps.length} Step{stageSteps.length !== 1 ? 's' : ''} Done</span>
                 </div>
               </div>
 
               {/* Step Cards List */}
               {stageSteps.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-center text-xs text-slate-600 dark:text-slate-400">
+                <div className={`p-4 rounded-2xl border text-center text-xs ${
+                  isDark ? 'bg-[#222222]/40 border-[#B88952]/15 text-[#A7A29A]' : 'bg-[#F0E7D9] border-[#DCCBB1] text-[#625B50]'
+                }`}>
                   No missing prerequisite skills identified in this stage.
                 </div>
               ) : (
@@ -412,26 +446,38 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                         key={step.skill}
                         className={`p-5 rounded-2xl border transition-all ${
                           step.is_completed
-                            ? 'bg-[#42CFA5]/[0.04] border-[#42CFA5]/25 shadow-[0_0_15px_rgba(66,207,165,0.06)]'
+                            ? isDark
+                              ? 'bg-[#222222]/80 border-[#B88952]/40 shadow-sm'
+                              : 'bg-[#FFFCF6] border-[#DCCBB1] shadow-sm'
                             : step.is_in_progress
-                              ? 'bg-[#7965FF]/[0.05] border-[#7965FF]/35 shadow-[0_0_20px_rgba(121,101,255,0.08)]'
-                              : 'bg-white/[0.02] border-white/5 hover:border-white/10'
+                              ? isDark
+                                ? 'bg-[#B88952]/15 border-[#D4AF78]/50 shadow-[0_0_24px_rgba(184,137,82,0.2)]'
+                                : 'bg-[#FFFCF6] border-[#986D32]/60 shadow-[0_0_20px_rgba(152,109,50,0.12)] ring-1 ring-[#986D32]/30'
+                              : isDark
+                                ? 'bg-[#222222]/40 border-white/5 hover:border-[#B88952]/30'
+                                : 'bg-[#FFFCF6] border-[#DCCBB1] hover:border-[#986D32]/50 shadow-sm'
                         }`}
                       >
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                           {/* Skill & Primary Resource Details */}
                           <div className="space-y-2 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-bold text-slate-900 dark:text-white">
+                              <span className="text-sm font-bold text-[#202333] dark:text-[#F3EBDD]">
                                 {step.skill}
                               </span>
                               
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                                 step.is_completed
-                                  ? 'bg-[#42CFA5]/15 text-[#42CFA5] border-[#42CFA5]/30'
+                                  ? isDark
+                                    ? 'bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/40'
+                                    : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
                                   : step.is_in_progress
-                                    ? 'bg-[#7965FF]/20 text-[#9B8AFF] border-[#7965FF]/40 animate-pulse'
-                                    : 'bg-white/5 text-slate-600 dark:text-slate-400 border-white/10'
+                                    ? isDark
+                                      ? 'bg-[#B88952]/30 text-[#F3EBDD] border-[#D4AF78]/50 animate-pulse'
+                                      : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 animate-pulse font-bold'
+                                    : isDark
+                                      ? 'bg-white/5 text-[#A7A29A] border-white/10'
+                                      : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1] font-semibold'
                               }`}>
                                 {step.step_status}
                               </span>
@@ -440,7 +486,11 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
 
                               {primary && (
                                 <>
-                                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/5 text-slate-600 dark:text-slate-400 border border-white/10 flex items-center gap-1">
+                                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border flex items-center gap-1 ${
+                                    isDark
+                                      ? 'bg-[#171717] text-[#DCCDB8] border-[#B88952]/20'
+                                      : 'bg-[#F0E7D9] text-[#202333] border-[#DCCBB1] font-semibold'
+                                  }`}>
                                     {getTypeIcon(primary.resource_type)}
                                     {primary.resource_type}
                                   </span>
@@ -453,22 +503,28 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
 
                             {primary ? (
                               <div className="space-y-1">
-                                <div className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                                  <span className="text-[11px] text-[#7965FF] font-bold uppercase tracking-wider">
+                                <div className="text-xs font-semibold flex items-center gap-2">
+                                  <span className={`text-[11px] font-bold uppercase tracking-wider ${
+                                    isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'
+                                  }`}>
                                     Primary Resource:
                                   </span>
-                                  <span>{primary.title}</span>
+                                  <span className={isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'}>{primary.title}</span>
                                 </div>
-                                <div className="text-[11px] text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-3">
-                                  <span>Provider: <strong className="text-slate-800 dark:text-slate-200">{primary.provider}</strong></span>
+                                <div className={`text-[11px] flex flex-wrap items-center gap-3 ${
+                                  isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+                                }`}>
+                                  <span>Provider: <strong className={isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'}>{primary.provider}</strong></span>
                                   <span>•</span>
                                   <span className="flex items-center gap-1">
-                                    <Clock className="w-3 h-3 text-[#42CFA5]" /> {primary.duration_hours}h estimated
+                                    <Clock className={`w-3 h-3 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} /> {primary.duration_hours}h estimated
                                   </span>
                                 </div>
                               </div>
                             ) : (
-                              <div className="text-xs text-amber-300/90 flex items-center gap-1.5 pt-1">
+                              <div className={`text-xs flex items-center gap-1.5 pt-1 ${
+                                isDark ? 'text-[#D4AF78]/90' : 'text-[#7E5824]'
+                              }`}>
                                 <AlertCircle className="w-3.5 h-3.5" />
                                 <span>No catalogued resource currently mapped. Included in path requirements.</span>
                               </div>
@@ -485,16 +541,24 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                               }}
                               className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
                                 step.evidence_status === 'Verified'
-                                  ? 'bg-[#42CFA5]/15 text-[#42CFA5] border-[#42CFA5]/30 hover:bg-[#42CFA5]/25'
+                                  ? isDark
+                                    ? 'bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/40 hover:bg-[#B88952]/30'
+                                    : 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30 hover:bg-emerald-500/25'
                                   : step.evidence_status === 'Pending Review'
-                                    ? 'bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                                    ? isDark
+                                      ? 'bg-[#D4AF78]/15 text-[#D4AF78] border-[#D4AF78]/40 hover:bg-[#D4AF78]/25'
+                                      : 'bg-amber-500/15 text-amber-800 border-amber-500/30 hover:bg-amber-500/25'
                                     : step.evidence_status === 'Rejected'
-                                      ? 'bg-rose-500/15 text-rose-400 border-rose-500/30 hover:bg-rose-500/25'
-                                      : 'bg-white/5 text-slate-600 dark:text-slate-400 border-white/10 hover:text-white hover:bg-white/10'
+                                      ? isDark
+                                        ? 'bg-rose-500/15 text-rose-400 border-rose-500/30 hover:bg-rose-500/25'
+                                        : 'bg-rose-500/15 text-rose-800 border-rose-500/30 hover:bg-rose-500/25'
+                                      : isDark
+                                        ? 'bg-[#252525] text-[#DCCDB8] border-[rgba(198,161,106,0.25)] hover:text-[#F5F0E8] hover:bg-[#35291F]'
+                                        : 'bg-[#F0E7D9] text-[#202333] border-[#DCCBB1] hover:bg-[#EAE2D5]'
                               }`}
                               title="Submit Proof-of-Work repository/certificate for mentor verification"
                             >
-                              <Shield className="w-3.5 h-3.5" />
+                              <Shield className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                               <span>
                                 {step.evidence_status === 'Verified'
                                   ? 'Verified Proof'
@@ -510,10 +574,14 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                                 href={primary.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-900 dark:text-white border border-white/10 transition-all flex items-center gap-1.5"
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                                  isDark
+                                    ? 'bg-white/5 hover:bg-[#B88952]/20 text-[#F3EBDD] border-[#B88952]/25'
+                                    : 'bg-[#F0E7D9] hover:bg-[#EAE2D5] text-[#202333] border-[#DCCBB1]'
+                                }`}
                               >
                                 <span>Launch</span>
-                                <ExternalLink className="w-3.5 h-3.5 text-[#7965FF]" />
+                                <ExternalLink className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                               </a>
                             )}
 
@@ -531,19 +599,25 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                                 }}
                                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 ${
                                   step.is_completed
-                                    ? 'bg-[#42CFA5]/15 hover:bg-[#42CFA5]/25 text-[#42CFA5] border border-[#42CFA5]/30'
+                                    ? isDark
+                                      ? 'bg-primary/20 hover:bg-primary/30 text-primary border border-primary/40'
+                                      : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 border border-emerald-500/30'
                                     : step.is_in_progress
-                                      ? 'bg-gradient-to-r from-[#7965FF] to-[#9B8AFF] hover:from-[#6A54FA] hover:to-[#8A77FF] text-white'
-                                      : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-900 dark:text-white border border-slate-200 dark:border-white/15'
+                                      ? isDark
+                                        ? 'bg-gradient-to-r from-primary to-primary-hover text-white border border-primary shadow-md'
+                                        : 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:opacity-95 text-white border border-emerald-600 shadow-md'
+                                      : isDark
+                                        ? 'bg-[#252525] hover:bg-[#303030] text-[#F5F0E8] border-[rgba(198,161,106,0.3)]'
+                                        : 'bg-gradient-to-r from-[#986D32] to-[#B58B52] hover:opacity-95 text-white border border-[#986D32] shadow-sm'
                                 }`}
                               >
                                 {isUpdating ? (
                                   <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                                 ) : step.is_completed ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 text-[#42CFA5]" />
+                                    <Check className="w-3.5 h-3.5 text-current" />
                                     <span>Completed</span>
-                                    <RotateCcw className="w-3 h-3 text-[#42CFA5]/60 ml-1 hover:text-[#42CFA5]" title="Click to Reset" />
+                                    <RotateCcw className="w-3 h-3 opacity-60 ml-1 hover:opacity-100" title="Click to Reset" />
                                   </>
                                 ) : step.is_in_progress ? (
                                   <>
@@ -562,11 +636,15 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                             {supplementaries.length > 0 && (
                               <button
                                 onClick={() => toggleAlternative(step.skill)}
-                                className="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-white border border-white/5 transition-all flex items-center gap-1"
+                                className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1 ${
+                                  isDark
+                                    ? 'bg-white/5 hover:bg-[#B88952]/15 text-[#A7A29A] hover:text-[#F3EBDD] border-[#B88952]/20'
+                                    : 'bg-[#F0E7D9] hover:bg-[#EAE2D5] text-[#625B50] hover:text-[#202333] border-[#DCCBB1]'
+                                }`}
                                 title="Toggle supplementary resources"
                               >
                                 <span className="text-[11px]">{supplementaries.length} alternative{supplementaries.length !== 1 ? 's' : ''}</span>
-                                {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                {isExpanded ? <ChevronUp className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} /> : <ChevronDown className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />}
                               </button>
                             )}
                           </div>
@@ -579,10 +657,14 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
-                              className="mt-4 pt-4 border-t border-white/5 space-y-2 overflow-hidden"
+                              className={`mt-4 pt-4 border-t space-y-2 overflow-hidden ${
+                                isDark ? 'border-white/5' : 'border-[#DCCBB1]'
+                              }`}
                             >
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2 flex items-center gap-1.5">
-                                <Layers className="w-3 h-3 text-[#7965FF]" />
+                              <div className={`text-[11px] font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5 ${
+                                isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+                              }`}>
+                                <Layers className={`w-3 h-3 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                                 <span>Verified Supplementary Options (Optional - satisfy step without inflating total path)</span>
                               </div>
 
@@ -594,18 +676,26 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                                   return (
                                     <div
                                       key={sup.id}
-                                      className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between gap-3 text-xs"
+                                      className={`p-3 rounded-xl border flex items-center justify-between gap-3 text-xs ${
+                                        isDark 
+                                          ? 'bg-[#252525]/60 border-[rgba(198,161,106,0.2)]' 
+                                          : 'bg-[#FFFCF6] border-[#DCCBB1] shadow-sm'
+                                      }`}
                                     >
                                       <div className="space-y-0.5 min-w-0">
-                                        <div className="font-semibold text-slate-900 dark:text-white truncate text-xs">
+                                        <div className={`font-semibold truncate text-xs ${
+                                          isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'
+                                        }`}>
                                           {sup.title}
                                         </div>
-                                        <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                                        <div className={`text-[11px] flex items-center gap-2 ${
+                                          isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
+                                        }`}>
                                           <span>{sup.provider}</span>
                                           <span>•</span>
                                           <span>{sup.duration_hours}h</span>
                                           <span>•</span>
-                                          <span className="text-[#9B8AFF]">{sup.resource_type}</span>
+                                          <span className={isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}>{sup.resource_type}</span>
                                         </div>
                                       </div>
 
@@ -614,7 +704,11 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                                           href={sup.url}
                                           target="_blank"
                                           rel="noreferrer"
-                                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-800 dark:text-white border border-slate-200 dark:border-white/10 transition-all"
+                                          className={`p-1.5 rounded-lg border transition-all ${
+                                            isDark
+                                              ? 'bg-white/5 hover:bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/20'
+                                              : 'bg-[#F0E7D9] hover:bg-[#EAE2D5] text-[#202333] border-[#DCCBB1]'
+                                          }`}
                                           title="Open Resource"
                                         >
                                           <ExternalLink className="w-3 h-3" />
@@ -628,8 +722,12 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                                           }}
                                           className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition-all ${
                                             isSupCompleted
-                                              ? 'bg-[#42CFA5]/20 text-[#42CFA5] border-[#42CFA5]/40'
-                                              : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-800 dark:text-white border-slate-200 dark:border-white/10'
+                                              ? isDark
+                                                ? 'bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/40'
+                                                : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
+                                              : isDark
+                                                ? 'bg-white/5 hover:bg-white/10 text-slate-800 dark:text-[#DCCDB8] border-white/10'
+                                                : 'bg-[#F0E7D9] hover:bg-[#EAE2D5] text-[#202333] border-[#DCCBB1]'
                                           }`}
                                         >
                                           {isSupUpdating ? '...' : isSupCompleted ? 'Satisfied' : 'Mark Done'}
@@ -654,38 +752,48 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
         {/* Stage 4: Practical Capstone Milestone Card */}
         {capstone_project && (
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 1, y: 0 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`glass-card rounded-3xl p-6 md:p-8 border transition-all ${
+            className={`glass-card rounded-3xl p-6 md:p-8 border transition-all shadow-lg ${
               capstone_project.status === 'Completed'
-                ? 'border-[#42CFA5]/40 bg-[#42CFA5]/[0.03] shadow-[0_0_25px_rgba(66,207,165,0.08)]'
+                ? 'border-primary/50 shadow-[0_0_30px_rgba(184,137,82,0.25)]'
                 : capstone_project.status === 'In Progress'
-                  ? 'border-[#7965FF]/40 bg-[#7965FF]/[0.05] shadow-[0_0_25px_rgba(121,101,255,0.1)]'
-                  : 'border-white/[0.08]'
+                  ? 'border-primary/45 shadow-[0_0_30px_rgba(184,137,82,0.2)]'
+                  : 'border-border'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-white/5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-[#B88952]/15">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-[#7965FF]/20 to-[#42CFA5]/20 border border-[#7965FF]/30 text-white flex items-center justify-center font-black text-sm">
+                <div className={`p-2.5 rounded-2xl border flex items-center justify-center font-black text-sm font-display shadow-sm ${
+                  isDark
+                    ? 'bg-gradient-to-br from-[#B88952]/30 to-[#35291F] border-[#D4AF78]/40 text-[#D4AF78]'
+                    : 'bg-[#7E5824]/10 border-[#7E5824]/30 text-[#7E5824]'
+                }`}>
                   04
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-600 dark:text-slate-400">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#625B50] dark:text-[#A7A29A]">
                       Stage 4: Practical Capstone Milestone
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       capstone_project.status === 'Completed'
-                        ? 'bg-[#42CFA5]/15 text-[#42CFA5] border-[#42CFA5]/30'
+                        ? isDark
+                          ? 'bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/40'
+                          : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
                         : capstone_project.status === 'In Progress'
-                          ? 'bg-[#7965FF]/20 text-[#9B8AFF] border-[#7965FF]/40 animate-pulse'
-                          : 'bg-white/5 text-slate-600 dark:text-slate-400 border-white/10'
+                          ? isDark
+                            ? 'bg-[#B88952]/30 text-[#F3EBDD] border-[#D4AF78]/50 animate-pulse'
+                            : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30 font-bold animate-pulse'
+                          : isDark
+                            ? 'bg-white/5 text-[#A7A29A] border-white/10'
+                            : 'bg-[#F0E7D9] text-[#625B50] border-[#DCCBB1] font-semibold'
                     }`}>
                       {capstone_project.status}
                     </span>
                     <EvidenceBadge status={capstone_project.evidence_status || capstone_project.evidence?.status} />
                   </div>
-                  <h4 className="text-lg font-bold text-slate-900 dark:text-white">{capstone_project.title}</h4>
+                  <h4 className="text-lg font-bold font-display text-[#202333] dark:text-[#F3EBDD]">{capstone_project.title}</h4>
                 </div>
               </div>
 
@@ -698,16 +806,24 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                   }}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
                     capstone_project.evidence_status === 'Verified'
-                      ? 'bg-[#42CFA5]/15 text-[#42CFA5] border-[#42CFA5]/30 hover:bg-[#42CFA5]/25'
+                      ? isDark
+                        ? 'bg-[#B88952]/20 text-[#D4AF78] border-[#B88952]/40 hover:bg-[#B88952]/30'
+                        : 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30 hover:bg-emerald-500/25'
                       : capstone_project.evidence_status === 'Pending Review'
-                        ? 'bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                        ? isDark
+                          ? 'bg-[#D4AF78]/15 text-[#D4AF78] border-[#D4AF78]/40 hover:bg-[#D4AF78]/25'
+                          : 'bg-amber-500/15 text-amber-800 border-amber-500/30 hover:bg-amber-500/25'
                         : capstone_project.evidence_status === 'Rejected'
-                          ? 'bg-rose-500/15 text-rose-400 border-rose-500/30 hover:bg-rose-500/25'
-                          : 'bg-gradient-to-r from-[#7965FF]/20 to-[#42CFA5]/20 hover:from-[#7965FF]/30 hover:to-[#42CFA5]/30 text-white border border-[#7965FF]/40 shadow-sm'
+                          ? isDark
+                            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30 hover:bg-rose-500/25'
+                            : 'bg-rose-500/15 text-rose-800 border-rose-500/30 hover:bg-rose-500/25'
+                          : isDark
+                            ? 'bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] border border-[#D4AF78]/40 shadow-sm'
+                            : 'bg-gradient-to-r from-[#986D32] to-[#B58B52] hover:opacity-95 text-white border border-[#986D32] shadow-sm'
                   }`}
                   title="Submit Capstone project repository and deployment for mentor review"
                 >
-                  <Shield className="w-3.5 h-3.5 text-[#42CFA5]" />
+                  <Shield className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-white'}`} />
                   <span>
                     {capstone_project.evidence_status === 'Verified'
                       ? 'Verified Capstone'
@@ -723,11 +839,15 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                   href={capstone_project.github_starter_url || 'https://github.com/new'}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-900 dark:text-white border border-white/10 transition-all flex items-center gap-1.5"
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                    isDark
+                      ? 'bg-white/5 hover:bg-[#B88952]/20 text-[#F3EBDD] border-[#B88952]/25'
+                      : 'bg-[#F0E7D9] hover:bg-[#EAE2D5] text-[#202333] border-[#DCCBB1]'
+                  }`}
                 >
-                  <FolderGit2 className="w-3.5 h-3.5 text-[#42CFA5]" />
+                  <FolderGit2 className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                   <span>GitHub Starter</span>
-                  <ExternalLink className="w-3 h-3 text-slate-600 dark:text-slate-400" />
+                  <ExternalLink className={`w-3 h-3 ${isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'}`} />
                 </a>
 
                 <button
@@ -742,19 +862,25 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
                   }}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 ${
                     capstone_project.status === 'Completed'
-                      ? 'bg-[#42CFA5]/15 hover:bg-[#42CFA5]/25 text-[#42CFA5] border border-[#42CFA5]/30'
+                      ? isDark
+                        ? 'bg-[#B88952]/20 hover:bg-[#B88952]/30 text-[#D4AF78] border border-[#B88952]/40'
+                        : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 border border-emerald-500/30'
                       : capstone_project.status === 'In Progress'
-                        ? 'bg-gradient-to-r from-[#7965FF] to-[#9B8AFF] text-white'
-                        : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-900 dark:text-white border border-slate-200 dark:border-white/15'
+                        ? isDark
+                          ? 'bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] border border-[#D4AF78]/40 shadow-[0_4px_16px_rgba(184,137,82,0.3)]'
+                          : 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:opacity-95 text-white border border-emerald-600 shadow-md'
+                        : isDark 
+                          ? 'bg-[#252525] hover:bg-[#303030] text-[#F5F0E8] border-[rgba(198,161,106,0.3)]' 
+                          : 'bg-gradient-to-r from-[#986D32] to-[#B58B52] hover:opacity-95 text-white border border-[#986D32] shadow-sm'
                   }`}
                 >
                   {updatingId === 'capstone' ? (
                     <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                   ) : capstone_project.status === 'Completed' ? (
                     <>
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-3.5 h-3.5 text-current" />
                       <span>Capstone Finished</span>
-                      <RotateCcw className="w-3 h-3 text-[#42CFA5]/60 ml-1 hover:text-[#42CFA5]" title="Reset" />
+                      <RotateCcw className="w-3 h-3 opacity-60 ml-1 hover:opacity-100" title="Reset" />
                     </>
                   ) : capstone_project.status === 'In Progress' ? (
                     <>
@@ -771,23 +897,31 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
+            <p className={`text-xs mb-4 leading-relaxed ${isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'}`}>
               {capstone_project.description}
             </p>
 
             {/* Deliverables Checklist */}
             {capstone_project.deliverables && capstone_project.deliverables.length > 0 && (
               <div className="space-y-2 pt-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <div className={`text-[11px] font-bold uppercase tracking-wider ${
+                  isDark ? 'text-[#DCCDB8]' : 'text-[#202333]'
+                }`}>
                   Required Portfolio Deliverables
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {capstone_project.deliverables.map((deliv, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-start gap-2.5 text-xs text-slate-800 dark:text-slate-200"
+                      className={`p-3 rounded-xl border flex items-start gap-2.5 text-xs ${
+                        isDark 
+                          ? 'bg-[#252525]/60 border-[rgba(198,161,106,0.2)] text-[#F5F0E8]' 
+                          : 'bg-[#FFFCF6] border-[#DCCBB1] text-[#202333] shadow-sm'
+                      }`}
                     >
-                      <div className="w-4 h-4 rounded-full bg-[#7965FF]/20 border border-[#7965FF]/40 text-[#9B8AFF] flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5">
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5 ${
+                        isDark ? 'bg-[#B88952]/20 border-[#D4AF78]/40 text-[#D4AF78]' : 'bg-[#7E5824]/10 border-[#7E5824]/30 text-[#7E5824] font-bold'
+                      }`}>
                         {idx + 1}
                       </div>
                       <span className="leading-relaxed">{deliv}</span>

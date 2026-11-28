@@ -2,6 +2,7 @@ import React, { useState, useContext } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopHeader from './TopHeader';
+import AppBackground from '../common/AppBackground';
 import { AuthContext } from '../../context/AuthContext';
 import SettingsModal from '../common/SettingsModal';
 import MentorReviewQueue from '../learning_path/MentorReviewQueue';
@@ -32,7 +33,10 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-app-bg text-text-main transition-colors duration-200 overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-transparent text-text-main transition-colors duration-200 overflow-x-hidden relative">
+      {/* Full-Screen Shared Background Layer (Realistic Bookshelves + Glowing AI Brain) */}
+      <AppBackground />
+
       {/* 260px Fixed Sidebar for Desktop + Mobile Off-Canvas Drawer */}
       <Sidebar
         user={user}
@@ -44,7 +48,7 @@ export default function AppLayout() {
       />
 
       {/* Main Viewport Container (Offset by 260px on Desktop) */}
-      <div className="lg:pl-[260px] flex flex-col flex-1 min-w-0 transition-all">
+      <div className="lg:pl-[260px] flex flex-col flex-1 min-w-0 transition-all relative z-10">
         {/* Sticky Top Header */}
         <TopHeader
           user={user}

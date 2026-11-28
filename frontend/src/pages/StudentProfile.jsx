@@ -7,8 +7,10 @@ import {
 import axios from 'axios';
 import { CircularProgress } from '../components/dashboard/DashboardComponents';
 import SkillSelector from '../components/SkillSelector';
+import { useTheme } from '../context/ThemeContext';
 
 export default function StudentProfile() {
+  const { isDark } = useTheme();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -157,16 +159,16 @@ export default function StudentProfile() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[85vh] text-center p-6">
-        <div className="p-4 rounded-3xl bg-[#7965FF]/10 border border-[#7965FF]/20 mb-4 animate-pulse">
-          <Loader2 className="w-12 h-12 text-[#7965FF] animate-spin" />
+        <div className={`p-4 rounded-3xl border mb-4 animate-pulse ${isDark ? 'bg-[#B88952]/15 border-[#B88952]/30' : 'bg-[#7E5824]/10 border-[#7E5824]/30'}`}>
+          <Loader2 className={`w-12 h-12 animate-spin ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Loading Student Profile...</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Retrieving academic credentials, verified skills, and project records.</p>
+        <h2 className="font-display text-xl font-bold text-[#202333] dark:text-[#F3EBDD] mb-1">Loading Student Profile...</h2>
+        <p className="text-sm text-[#625B50] dark:text-[#A7A29A]">Retrieving academic credentials, verified skills, and project records.</p>
       </div>
     );
   }
 
-  const labelClass = "block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2";
+  const labelClass = "block text-xs font-semibold text-[#625B50] dark:text-[#DCCDB8] uppercase tracking-wider mb-2 font-display";
 
   return (
     <div className="container mx-auto px-4 py-6 md:px-8 md:py-8 max-w-6xl space-y-8">
@@ -190,28 +192,28 @@ export default function StudentProfile() {
       </datalist>
 
       {/* Header Card with Circular Profile Completion */}
-      <motion.div 
-        initial={{ opacity: 0, y: 16 }} 
-        animate={{ opacity: 1, y: 0 }} 
+      <div 
         className="glass-card p-6 md:p-8 rounded-3xl relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6"
       >
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#7965FF]/10 rounded-full blur-[100px] pointer-events-none -z-10" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#B88952]/10 rounded-full blur-[100px] pointer-events-none -z-10" />
 
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7965FF]/15 text-[#9B8AFF] text-xs font-bold border border-[#7965FF]/30">
+          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${isDark ? 'bg-[#B88952]/15 text-[#D4AF78] border-[#B88952]/30' : 'bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30'}`}>
             <Sparkles className="w-3.5 h-3.5" />
-            Candidate Intelligence
+            Candidate Intelligence Dossier
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold text-[#202333] dark:text-[#F3EBDD] tracking-tight">
             Student Profile
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-sm text-[#625B50] dark:text-[#DCCDB8] leading-relaxed">
             Manage your academic records, technical competencies, and project portfolio. This data feeds into the Unified Competency model and XGBoost career classifier.
           </p>
         </div>
 
         {/* Circular Completion Indicator from Backend */}
-        <div className="glass p-4 rounded-3xl border border-slate-200 dark:border-white/10 flex items-center gap-5 min-w-[220px] shrink-0 shadow-lg">
+        <div className={`p-4 rounded-3xl border flex items-center gap-5 min-w-[220px] shrink-0 shadow-lg ${
+          isDark ? 'bg-[#252525]/80 border-[rgba(198,161,106,0.25)]' : 'bg-[#FFFCF6] border-[#DCCBB1]'
+        }`}>
           <CircularProgress 
             percentage={profile.profile_completion || 0} 
             size={76} 
@@ -219,22 +221,22 @@ export default function StudentProfile() {
             color="indigo" 
           />
           <div>
-            <span className="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold block">
+            <span className="text-xs uppercase tracking-wider text-text-secondary font-semibold block">
               Profile Completeness
             </span>
-            <span className="text-lg font-bold text-slate-900 dark:text-white block mt-0.5">
+            <span className="text-lg font-bold text-text-main block mt-0.5">
               {profile.profile_completion || 0}% Complete
             </span>
-            <span className="text-[11px] text-[#42CFA5] font-medium flex items-center gap-1 mt-1">
+            <span className="text-[11px] text-primary font-medium flex items-center gap-1 mt-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {profile.profile_completion >= 80 ? 'Optimal match readiness' : 'More data unlocks better matches'}
             </span>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Navigation Tabs */}
-      <div className="flex overflow-x-auto gap-2.5 pb-2 scrollbar-hide border-b border-slate-200 dark:border-white/10">
+      <div className="flex overflow-x-auto gap-2.5 pb-2 scrollbar-hide border-b border-border">
         {[
           { id: 'basic', label: 'Basic Info & Skills', icon: User, count: null },
           { id: 'projects', label: 'Projects', icon: Code, count: profile.projects?.length || 0 },
@@ -247,17 +249,21 @@ export default function StudentProfile() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-5 py-3 rounded-2xl flex items-center gap-2.5 whitespace-nowrap text-xs font-bold transition-all ${
+              className={`px-5 py-3 rounded-2xl flex items-center gap-2.5 whitespace-nowrap text-xs font-bold transition-all border ${
                 isActive
-                  ? 'bg-[#7965FF] text-white shadow-[0_0_20px_rgba(121,101,255,0.35)] scale-[1.02]'
-                  : 'glass text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 border border-slate-200 dark:border-white/5'
+                  ? 'bg-gradient-to-r from-primary to-primary-hover text-white shadow-md scale-[1.02] border-primary'
+                  : isDark
+                    ? 'bg-[#252525]/80 text-[#B5ADA1] hover:text-[#F5F0E8] hover:bg-[#303030] border-[rgba(198,161,106,0.2)]'
+                    : 'bg-[#F0E7D9] text-[#625F58] hover:text-[#202333] hover:bg-[#EAE2D5] border-[#DCCBB1]'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4 text-primary" />
               <span>{tab.label}</span>
               {tab.count !== null && (
                 <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                  isActive ? 'bg-primary text-white' : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400'
+                  isActive 
+                    ? 'bg-black/20 text-white' 
+                    : isDark ? 'bg-[#1D1D1D] text-[#8C8478]' : 'bg-[#F0E7D9] text-[#625B50]'
                 }`}>
                   {tab.count}
                 </span>
@@ -272,17 +278,17 @@ export default function StudentProfile() {
         
         {/* TAB 1: BASIC INFO & SKILLS */}
         {activeTab === 'basic' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+          <div className="space-y-6">
             
             {/* Academic Information Card */}
             <div className="glass-card p-6 md:p-8 rounded-3xl space-y-6">
-              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 pb-4">
-                <div className="p-2.5 rounded-2xl bg-[#7965FF]/15 text-[#7965FF] border border-[#7965FF]/20">
+              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-[#B88952]/20 pb-4">
+                <div className={`p-2.5 rounded-2xl border ${isDark ? "bg-[#B88952]/15 text-[#D4AF78] border-[#B88952]/30" : "bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30"}`}>
                   <User className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">Academic Details</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">Core candidate identification and university background</p>
+                  <h3 className="font-display text-lg font-bold text-[#202333] dark:text-[#F3EBDD]">Academic Details</h3>
+                  <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Core candidate identification and university background</p>
                 </div>
               </div>
 
@@ -310,9 +316,9 @@ export default function StudentProfile() {
                 <div>
                   <label className={labelClass}>Semester</label>
                   <select name="semester" value={profile.semester || ''} onChange={handleChange} className="glass-input cursor-pointer">
-                    <option value="" className="bg-white text-slate-900 dark:bg-[#0D1224] dark:text-white">Select Semester</option>
+                    <option value="" className="bg-white text-[#202333] dark:bg-[#0D1224] dark:text-white">Select Semester</option>
                     {[1,2,3,4,5,6,7,8].map(s => (
-                      <option key={s} value={s} className="bg-white text-slate-900 dark:bg-[#0D1224] dark:text-white">Semester {s}</option>
+                      <option key={s} value={s} className="bg-white text-[#202333] dark:bg-[#0D1224] dark:text-white">Semester {s}</option>
                     ))}
                   </select>
                 </div>
@@ -325,13 +331,13 @@ export default function StudentProfile() {
 
             {/* Technical Profile Card */}
             <div className="glass-card p-6 md:p-8 rounded-3xl space-y-6">
-              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 pb-4">
-                <div className="p-2.5 rounded-2xl bg-[#42CFA5]/15 text-[#42CFA5] border border-[#42CFA5]/20">
+              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-[#B88952]/20 pb-4">
+                <div className={`p-2.5 rounded-2xl border ${isDark ? "bg-[#B88952]/15 text-[#D4AF78] border-[#B88952]/30" : "bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30"}`}>
                   <Code className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">Technical Profile & Skills</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">Technical competencies, problem-solving proficiency, and coding profiles</p>
+                  <h3 className="font-display text-lg font-bold text-[#202333] dark:text-[#F3EBDD]">Technical Profile & Skills</h3>
+                  <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Technical competencies, problem-solving proficiency, and coding profiles</p>
                 </div>
               </div>
 
@@ -345,7 +351,7 @@ export default function StudentProfile() {
                     placeholder="Search skills (e.g. Python, React, SQL)..."
                     customPlaceholder="Enter a custom skill (e.g. Spring Boot)"
                   />
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-2">
+                  <p className="text-[11px] text-[#625B50] dark:text-[#A7A29A] mt-2">
                     Select your technical proficiencies or add custom skills. These are normalized into standardized competency vectors.
                   </p>
                 </div>
@@ -353,10 +359,10 @@ export default function StudentProfile() {
                 <div>
                   <label className={labelClass}>DSA Level (Data Structures & Algorithms)</label>
                   <select name="dsa_level" value={profile.dsa_level || ''} onChange={handleChange} className="glass-input cursor-pointer">
-                    <option value="" className="bg-white text-slate-900 dark:bg-[#0D1224] dark:text-white">Select DSA Proficiency</option>
-                    <option value="Beginner" className="bg-white text-slate-900 dark:bg-[#0D1224] dark:text-white">Beginner (Arrays, Strings, Linked Lists)</option>
-                    <option value="Intermediate" className="bg-white text-slate-900 dark:bg-[#0D1224] dark:text-white">Intermediate (Trees, Graphs, Recursion, DP Basics)</option>
-                    <option value="Advanced" className="bg-white text-slate-900 dark:bg-[#0D1224] dark:text-white">Advanced (Complex DP, Segment Trees, Advanced Graphs)</option>
+                    <option value="" className="bg-[#171717] text-[#F3EBDD]">Select DSA Proficiency</option>
+                    <option value="Beginner" className="bg-[#171717] text-[#F3EBDD]">Beginner (Arrays, Strings, Linked Lists)</option>
+                    <option value="Intermediate" className="bg-[#171717] text-[#F3EBDD]">Intermediate (Trees, Graphs, Recursion, DP Basics)</option>
+                    <option value="Advanced" className="bg-[#171717] text-[#F3EBDD]">Advanced (Complex DP, Segment Trees, Advanced Graphs)</option>
                   </select>
                 </div>
 
@@ -379,27 +385,27 @@ export default function StudentProfile() {
 
             {/* Links & Career Goals Card */}
             <div className="glass-card p-6 md:p-8 rounded-3xl space-y-6">
-              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 pb-4">
-                <div className="p-2.5 rounded-2xl bg-[#7965FF]/15 text-[#9B8AFF] border border-[#7965FF]/20">
+              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-[#B88952]/20 pb-4">
+                <div className={`p-2.5 rounded-2xl border ${isDark ? "bg-[#B88952]/15 text-[#D4AF78] border-[#B88952]/30" : "bg-[#7E5824]/10 text-[#7E5824] border-[#7E5824]/30"}`}>
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">Career Goals & Portfolio</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">Target employment trajectory and verified public links</p>
+                  <h3 className="font-display text-lg font-bold text-[#202333] dark:text-[#F3EBDD]">Career Goals & Portfolio</h3>
+                  <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Target employment trajectory and verified public links</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label className={labelClass}>
-                    <Github className="w-3.5 h-3.5 inline mr-1 text-slate-800 dark:text-white" /> GitHub URL
+                    <Github className={`w-3.5 h-3.5 inline mr-1 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} /> GitHub URL
                   </label>
                   <input type="url" name="github_url" value={profile.github_url || ''} onChange={handleChange} placeholder="https://github.com/username" className="glass-input" />
                 </div>
 
                 <div>
                   <label className={labelClass}>
-                    <Linkedin className="w-3.5 h-3.5 inline mr-1 text-[#42CFA5]" /> LinkedIn Profile URL
+                    <Linkedin className={`w-3.5 h-3.5 inline mr-1 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} /> LinkedIn Profile URL
                   </label>
                   <input type="url" name="linkedin_url" value={profile.linkedin_url || ''} onChange={handleChange} placeholder="https://linkedin.com/in/username" className="glass-input" />
                 </div>
@@ -432,20 +438,20 @@ export default function StudentProfile() {
               </div>
             </div>
 
-          </motion.div>
+          </div>
         )}
 
         {/* TAB 2: PROJECTS */}
         {activeTab === 'projects' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+          <div className="space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Student Projects</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Hands-on technical implementations contributing to domain mastery</p>
+                <h3 className="font-display text-lg font-bold text-[#202333] dark:text-[#F3EBDD]">Student Projects</h3>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Hands-on technical implementations contributing to domain mastery</p>
               </div>
               <button 
                 onClick={() => addItem('projects', { project_name: '', technology: '', description: '', github_link: '' })}
-                className="bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(121,101,255,0.25)]"
+                className="bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-[0_4px_16px_rgba(184,137,82,0.3)] border border-[#D4AF78]/40"
               >
                 <Plus className="w-4 h-4" /> Add Project
               </button>
@@ -453,20 +459,17 @@ export default function StudentProfile() {
 
             <AnimatePresence>
               {profile.projects?.map((proj, idx) => (
-                <motion.div 
+                <div 
                   key={idx} 
-                  initial={{ opacity: 0, scale: 0.98 }} 
-                  animate={{ opacity: 1, scale: 1 }} 
-                  exit={{ opacity: 0, height: 0 }} 
-                  className="glass-card p-6 rounded-3xl relative border border-slate-200 dark:border-white/10 group space-y-4"
+                  className="glass-card p-6 rounded-3xl relative border border-[#B88952]/25 group space-y-4"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-3">
-                    <span className="text-xs font-bold text-[#7965FF] bg-[#7965FF]/10 px-2.5 py-1 rounded-full border border-[#7965FF]/20">
+                  <div className="flex items-center justify-between border-b border-[#B88952]/15 pb-3">
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border font-display ${isDark ? 'text-[#D4AF78] bg-[#B88952]/15 border-[#B88952]/30' : 'text-[#7E5824] bg-[#7E5824]/10 border-[#7E5824]/30'}`}>
                       Project #{idx + 1}
                     </span>
                     <button 
                       onClick={() => removeItem('projects', idx)} 
-                      className="text-slate-600 dark:text-slate-400 hover:text-[#F16C83] p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                      className={`p-1.5 rounded-lg hover:text-[#F16C83] transition-colors ${isDark ? "text-[#A7A29A] hover:bg-[#35291F]" : "text-[#625B50] hover:bg-[#F0E7D9]"}`}
                       title="Remove this project"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -519,39 +522,39 @@ export default function StudentProfile() {
                       />
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </AnimatePresence>
 
             {(!profile.projects || profile.projects.length === 0) && (
-              <div className="glass-card p-10 rounded-3xl text-center space-y-3 border-dashed border-white/20">
-                <Code className="w-10 h-10 text-slate-600 dark:text-slate-400 mx-auto opacity-60" />
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">No Projects Added Yet</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+              <div className="glass-card p-10 rounded-3xl text-center space-y-3 border-dashed border-[#B88952]/30">
+                <Code className={`w-10 h-10 mx-auto ${isDark ? 'text-[#D4AF78] opacity-70' : 'text-[#7E5824]'}`} />
+                <h4 className="font-display text-base font-bold text-[#202333] dark:text-[#F3EBDD]">No Projects Added Yet</h4>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A] max-w-sm mx-auto">
                   Adding projects demonstrates practical skill application and contributes up to 15% towards your Profile Completion.
                 </p>
                 <button 
                   onClick={() => addItem('projects', { project_name: '', technology: '', description: '', github_link: '' })}
-                  className="bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all inline-flex items-center gap-2"
+                  className="bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold px-5 py-2.5 rounded-xl transition-all inline-flex items-center gap-2 shadow-[0_4px_16px_rgba(184,137,82,0.3)] border border-[#D4AF78]/40"
                 >
                   <Plus className="w-4 h-4" /> Add First Project
                 </button>
               </div>
             )}
-          </motion.div>
+          </div>
         )}
 
         {/* TAB 3: INTERNSHIPS */}
         {activeTab === 'internships' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+          <div className="space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Internships & Professional Experience</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Industry experience, responsibilities, and team contributions</p>
+                <h3 className="font-display text-lg font-bold text-[#202333] dark:text-[#F3EBDD]">Internships & Professional Experience</h3>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Industry experience, responsibilities, and team contributions</p>
               </div>
               <button 
                 onClick={() => addItem('internships', { company: '', role: '', start_date: '', end_date: '', duration: '', description: '', is_ongoing: false })}
-                className="bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(121,101,255,0.25)]"
+                className="bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-[0_4px_16px_rgba(184,137,82,0.3)] border border-[#D4AF78]/40"
               >
                 <Plus className="w-4 h-4" /> Add Internship
               </button>
@@ -559,20 +562,17 @@ export default function StudentProfile() {
 
             <AnimatePresence>
               {profile.internships?.map((intern, idx) => (
-                <motion.div 
+                <div 
                   key={idx} 
-                  initial={{ opacity: 0, scale: 0.98 }} 
-                  animate={{ opacity: 1, scale: 1 }} 
-                  exit={{ opacity: 0, height: 0 }} 
-                  className="glass-card p-6 rounded-3xl relative border border-slate-200 dark:border-white/10 group space-y-4"
+                  className="glass-card p-6 rounded-3xl relative border border-[#B88952]/25 group space-y-4"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-3">
-                    <span className="text-xs font-bold text-[#42CFA5] bg-[#42CFA5]/10 px-2.5 py-1 rounded-full border border-[#42CFA5]/20">
+                  <div className="flex items-center justify-between border-b border-[#B88952]/15 pb-3">
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border font-display ${isDark ? 'text-[#D4AF78] bg-[#B88952]/15 border-[#B88952]/30' : 'text-[#7E5824] bg-[#7E5824]/10 border-[#7E5824]/30'}`}>
                       Experience #{idx + 1}
                     </span>
                     <button 
                       onClick={() => removeItem('internships', idx)} 
-                      className="text-slate-600 dark:text-slate-400 hover:text-[#F16C83] p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                      className={`p-1.5 rounded-lg hover:text-[#F16C83] transition-colors ${isDark ? "text-[#A7A29A] hover:bg-[#35291F]" : "text-[#625B50] hover:bg-[#F0E7D9]"}`}
                       title="Remove this internship"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -605,7 +605,7 @@ export default function StudentProfile() {
                     <div>
                       <label className={labelClass}>
                         <span className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#7965FF]" />
+                          <Calendar className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                           Start Date
                         </span>
                       </label>
@@ -620,16 +620,16 @@ export default function StudentProfile() {
                     {/* End Date & Ongoing Checkbox */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#7965FF]" />
+                        <label className="text-xs font-semibold text-[#625B50] dark:text-[#DCCDB8] uppercase tracking-wider flex items-center gap-1.5 font-display">
+                          <Calendar className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                           End Date
                         </label>
-                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-white transition-colors">
+                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-[#625B50] dark:text-[#A7A29A] hover:text-[#F3EBDD] transition-colors">
                           <input 
                             type="checkbox" 
                             checked={!!intern.is_ongoing} 
                             onChange={(e) => handleInternshipOngoingToggle(idx, e.target.checked)} 
-                            className="rounded accent-[#7965FF] w-3.5 h-3.5 cursor-pointer" 
+                            className="rounded accent-[#B88952] w-3.5 h-3.5 cursor-pointer" 
                           />
                           <span>Ongoing / Current</span>
                         </label>
@@ -654,18 +654,18 @@ export default function StudentProfile() {
                     {/* Duration / Status Pill Indicator */}
                     <div className="col-span-1 md:col-span-2 flex flex-wrap items-center gap-2">
                       {intern.is_ongoing ? (
-                        <div className="text-xs font-medium text-[#42CFA5] bg-[#42CFA5]/10 px-3 py-1.5 rounded-xl border border-[#42CFA5]/20 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-[#42CFA5] animate-pulse" />
+                        <div className={`text-xs font-bold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${isDark ? "text-[#D4AF78] bg-[#B88952]/15 border-[#B88952]/30" : "text-[#7E5824] bg-[#7E5824]/10 border-[#7E5824]/30"}`}>
+                          <span className={`w-2 h-2 rounded-full animate-pulse ${isDark ? "bg-[#D4AF78]" : "bg-[#7E5824]"}`} />
                           <span>Status: Ongoing ({intern.start_date ? `${intern.start_date} to Present` : 'Currently active'})</span>
                         </div>
                       ) : (intern.start_date && intern.end_date && intern.end_date >= intern.start_date) ? (
-                        <div className="text-xs font-medium text-[#9B8AFF] bg-[#7965FF]/10 px-3 py-1.5 rounded-xl border border-[#7965FF]/20 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#7965FF]" />
+                        <div className={`text-xs font-medium px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${isDark ? "text-[#F3EBDD] bg-[#35291F] border-[#B88952]/30" : "text-[#202333] bg-[#F0E7D9] border-[#DCCBB1]"}`}>
+                          <Calendar className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                           <span>Duration: {intern.start_date} to {intern.end_date}</span>
                         </div>
                       ) : intern.duration ? (
-                        <div className="text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-white/5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+                        <div className={`text-xs font-medium px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${isDark ? "text-[#A7A29A] bg-[#222222]/80 border-[#B88952]/20" : "text-[#202333] bg-[#F0E7D9] border-[#DCCBB1]"}`}>
+                          <Calendar className={`w-3.5 h-3.5 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
                           <span>Saved Duration: {intern.duration}</span>
                         </div>
                       ) : null}
@@ -682,39 +682,39 @@ export default function StudentProfile() {
                       />
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </AnimatePresence>
 
             {(!profile.internships || profile.internships.length === 0) && (
-              <div className="glass-card p-10 rounded-3xl text-center space-y-3 border-dashed border-white/20">
-                <Briefcase className="w-10 h-10 text-slate-600 dark:text-slate-400 mx-auto opacity-60" />
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">No Internships Added Yet</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+              <div className="glass-card p-10 rounded-3xl text-center space-y-3 border-dashed border-[#B88952]/30">
+                <Briefcase className={`w-10 h-10 mx-auto ${isDark ? 'text-[#D4AF78] opacity-70' : 'text-[#7E5824]'}`} />
+                <h4 className="font-display text-base font-bold text-[#202333] dark:text-[#F3EBDD]">No Internships Added Yet</h4>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A] max-w-sm mx-auto">
                   Recording corporate experience contributes 10% to your Profile Completion and enhances soft skill evaluation.
                 </p>
                 <button 
                   onClick={() => addItem('internships', { company: '', role: '', start_date: '', end_date: '', duration: '', description: '', is_ongoing: false })}
-                  className="bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all inline-flex items-center gap-2"
+                  className="bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold px-5 py-2.5 rounded-xl transition-all inline-flex items-center gap-2 shadow-[0_4px_16px_rgba(184,137,82,0.3)] border border-[#D4AF78]/40"
                 >
                   <Plus className="w-4 h-4" /> Add Internship
                 </button>
               </div>
             )}
-          </motion.div>
+          </div>
         )}
 
         {/* TAB 4: CERTIFICATIONS */}
         {activeTab === 'certifications' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+          <div className="space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Certifications & Credentials</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Verified external accreditations from Coursera, AWS, Google, etc.</p>
+                <h3 className="font-display text-lg font-bold text-[#202333] dark:text-[#F3EBDD]">Certifications & Credentials</h3>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A]">Verified external accreditations from Coursera, AWS, Google, etc.</p>
               </div>
               <button 
                 onClick={() => addItem('certifications', { certificate_name: '', platform: '' })}
-                className="bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(121,101,255,0.25)]"
+                className="bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2 shadow-[0_4px_16px_rgba(184,137,82,0.3)] border border-[#D4AF78]/40"
               >
                 <Plus className="w-4 h-4" /> Add Certification
               </button>
@@ -722,20 +722,17 @@ export default function StudentProfile() {
 
             <AnimatePresence>
               {profile.certifications?.map((cert, idx) => (
-                <motion.div 
+                <div 
                   key={idx} 
-                  initial={{ opacity: 0, scale: 0.98 }} 
-                  animate={{ opacity: 1, scale: 1 }} 
-                  exit={{ opacity: 0, height: 0 }} 
-                  className="glass-card p-6 rounded-3xl relative border border-slate-200 dark:border-white/10 group space-y-4"
+                  className="glass-card p-6 rounded-3xl relative border border-[#B88952]/25 group space-y-4"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-3">
-                    <span className="text-xs font-bold text-[#F5B94C] bg-[#F5B94C]/10 px-2.5 py-1 rounded-full border border-[#F5B94C]/20">
+                  <div className="flex items-center justify-between border-b border-[#B88952]/15 pb-3">
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border font-display ${isDark ? 'text-[#D4AF78] bg-[#B88952]/15 border-[#B88952]/30' : 'text-[#7E5824] bg-[#7E5824]/10 border-[#7E5824]/30'}`}>
                       Certification #{idx + 1}
                     </span>
                     <button 
                       onClick={() => removeItem('certifications', idx)} 
-                      className="text-slate-600 dark:text-slate-400 hover:text-[#F16C83] p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                      className={`p-1.5 rounded-lg hover:text-[#F16C83] transition-colors ${isDark ? "text-[#A7A29A] hover:bg-[#35291F]" : "text-[#625B50] hover:bg-[#F0E7D9]"}`}
                       title="Remove certification"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -764,32 +761,32 @@ export default function StudentProfile() {
                       />
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </AnimatePresence>
 
             {(!profile.certifications || profile.certifications.length === 0) && (
-              <div className="glass-card p-10 rounded-3xl text-center space-y-3 border-dashed border-white/20">
-                <BookOpen className="w-10 h-10 text-slate-600 dark:text-slate-400 mx-auto opacity-60" />
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">No Certifications Recorded</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+              <div className="glass-card p-10 rounded-3xl text-center space-y-3 border-dashed border-[#B88952]/30">
+                <BookOpen className={`w-10 h-10 mx-auto ${isDark ? 'text-[#D4AF78] opacity-70' : 'text-[#7E5824]'}`} />
+                <h4 className="font-display text-base font-bold text-[#202333] dark:text-[#F3EBDD]">No Certifications Recorded</h4>
+                <p className="text-xs text-[#625B50] dark:text-[#A7A29A] max-w-sm mx-auto">
                   Adding accredited certifications reinforces specialized competencies and completes your profile.
                 </p>
                 <button 
                   onClick={() => addItem('certifications', { certificate_name: '', platform: '' })}
-                  className="bg-[#7965FF] hover:bg-[#6854EA] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all inline-flex items-center gap-2"
+                  className="bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] text-xs font-bold px-5 py-2.5 rounded-xl transition-all inline-flex items-center gap-2 shadow-[0_4px_16px_rgba(184,137,82,0.3)] border border-[#D4AF78]/40"
                 >
                   <Plus className="w-4 h-4" /> Add Certification
                 </button>
               </div>
             )}
-          </motion.div>
+          </div>
         )}
 
       </div>
 
       {/* Sticky Bottom Save Action Bar */}
-      <div className="glass-card p-4 md:p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-40 shadow-2xl border border-slate-200 dark:border-white/10">
+      <div className="glass-card p-4 md:p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-40 shadow-2xl border border-slate-200 dark:border-[#B88952]/30">
         <div className="flex items-center gap-2">
           {error && (
             <div className="flex items-center gap-2 text-[#F16C83] text-xs bg-[#F16C83]/10 px-3 py-1.5 rounded-xl border border-[#F16C83]/20">
@@ -798,13 +795,17 @@ export default function StudentProfile() {
             </div>
           )}
           {success && (
-            <div className="flex items-center gap-2 text-[#42CFA5] text-xs bg-[#42CFA5]/10 px-3 py-1.5 rounded-xl border border-[#42CFA5]/20">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className={`flex items-center gap-2 text-xs px-3 py-1.5 rounded-xl border ${
+              isDark 
+                ? 'text-[#D4AF78] bg-[#B88952]/15 border-[#B88952]/30' 
+                : 'text-[#7E5824] bg-[#7E5824]/10 border-[#7E5824]/30 font-semibold'
+            }`}>
+              <CheckCircle2 className={`w-4 h-4 shrink-0 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
               <span>{success}</span>
             </div>
           )}
           {!error && !success && (
-            <span className="text-xs text-slate-600 dark:text-slate-400">
+            <span className="text-xs text-[#625B50] dark:text-[#A7A29A]">
               All changes are synced directly to PostgreSQL and the AI competency pipeline.
             </span>
           )}
@@ -813,9 +814,9 @@ export default function StudentProfile() {
         <button 
           onClick={handleSave} 
           disabled={saving}
-          className="w-full sm:w-auto bg-[#7965FF] hover:bg-[#6854EA] disabled:opacity-50 text-white font-bold py-3 px-8 rounded-2xl shadow-[0_0_25px_rgba(121,101,255,0.4)] transition-all flex items-center justify-center gap-2.5 text-sm"
+          className="w-full sm:w-auto bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] disabled:opacity-50 text-[#F3EBDD] font-bold py-3 px-8 rounded-2xl shadow-[0_4px_20px_rgba(184,137,82,0.35)] border border-[#D4AF78]/40 transition-all flex items-center justify-center gap-2.5 text-sm"
         >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin text-[#F3EBDD]" /> : <Save className="w-4 h-4 text-[#F3EBDD]" />}
           <span>{saving ? 'Updating...' : 'Save Profile Changes'}</span>
         </button>
       </div>

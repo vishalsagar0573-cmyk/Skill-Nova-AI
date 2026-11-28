@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import SkillNovaLogo from '../common/SkillNovaLogo';
 import ThemeToggle from '../common/ThemeToggle';
+import AppBackground from '../common/AppBackground';
 import { useTheme } from '../../context/ThemeContext';
 import { Menu, X, Sparkles, ArrowRight, ExternalLink } from 'lucide-react';
 
@@ -48,7 +49,9 @@ export default function PublicLayout() {
   const isRegisterActive = location.pathname === '/register';
 
   return (
-    <div className="min-h-screen flex flex-col bg-app-bg text-text-main transition-colors duration-200 relative overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-transparent text-text-main transition-colors duration-200 relative overflow-x-hidden">
+      {/* Full-Screen Shared Background Layer */}
+      <AppBackground />
       {/* Ambient background glows */}
       <div 
         className={`absolute top-[-15%] left-[-10%] w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none transition-opacity duration-500 ${
@@ -64,9 +67,9 @@ export default function PublicLayout() {
       {/* Top Public Navigation Header (Full Width matching Master Reference) */}
       <header 
         className={`sticky top-0 z-40 h-20 w-full px-6 sm:px-10 lg:px-16 flex items-center justify-between border-b backdrop-blur-xl transition-all ${
-          isDark 
-            ? 'border-white/10 bg-[#0B0F19]/80 text-white' 
-            : 'border-slate-200 bg-white/85 text-slate-800 shadow-sm'
+          isDark
+            ? 'border-[#B88952]/25 bg-[#171717]/85 text-[#F3EBDD] shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
+            : 'border-[#DCCBB1] bg-[#F8F4EC]/95 text-[#202333] shadow-[0_4px_20px_rgba(32,35,51,0.04)]'
         }`}
       >
         {/* Brand Logo on Left */}
@@ -79,7 +82,9 @@ export default function PublicLayout() {
               <button
                 key={link.label}
                 onClick={() => handleNavClick(link)}
-                className="text-sm font-semibold text-slate-600 hover:text-primary dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
+                className={`text-sm font-semibold transition-colors cursor-pointer ${
+                  isDark ? 'text-[#DCCDB8] hover:text-[#D4AF78]' : 'text-[#625B50] hover:text-[#202333]'
+                }`}
               >
                 {link.label}
               </button>
@@ -95,10 +100,14 @@ export default function PublicLayout() {
           {/* Login Button */}
           <Link
             to="/login"
-            className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+            className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-bold transition-all border ${
               isLoginActive
-                ? 'bg-primary/10 text-primary border border-primary/30 dark:bg-primary/20 dark:text-blue-300 dark:border-primary/40'
-                : 'text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
+                ? isDark
+                  ? 'bg-[#B88952]/20 text-[#D4AF78] border-[#D4AF78]/40 shadow-sm'
+                  : 'bg-[#7E5824]/10 text-[#7E5824] border-[#DCCBB1] shadow-sm font-bold'
+                : isDark
+                  ? 'text-[#DCCDB8] hover:text-[#F3EBDD] border-transparent hover:border-[#B88952]/30 hover:bg-[#B88952]/15'
+                  : 'text-[#625B50] hover:text-[#202333] border-transparent hover:border-[#DCCBB1] hover:bg-[#F0E7D9]'
             }`}
           >
             Login
@@ -107,21 +116,21 @@ export default function PublicLayout() {
           {/* Get Started CTA */}
           <Link
             to="/register"
-            className={`hidden sm:inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-md ${
-              isRegisterActive
-                ? 'bg-blue-700 dark:bg-indigo-600 shadow-blue-500/25 ring-2 ring-primary/40'
-                : 'bg-primary hover:bg-blue-700 shadow-blue-500/20 active:scale-95'
-            }`}
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-[#B88952] to-[#A07340] hover:from-[#A07340] hover:to-[#8E6334] text-[#F3EBDD] border border-[#D4AF78]/40 shadow-[0_4px_16px_rgba(184,137,82,0.3)] transition-all active:scale-95"
           >
             <span>Get Started</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-current" />
           </Link>
 
           {/* Mobile Menu Hamburger */}
           <button
             type="button"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
-            className="p-2 rounded-xl border border-slate-200 dark:border-white/10 lg:hidden text-slate-600 dark:text-slate-300"
+            className={`p-2 rounded-xl border lg:hidden ${
+              isDark 
+                ? 'border-[#B88952]/30 text-[#DCCDB8] hover:text-[#F3EBDD]' 
+                : 'border-[#DCCBB1] text-[#625B50] hover:text-[#202333] bg-[#FFFCF6]'
+            }`}
             aria-label="Toggle navigation menu"
           >
             {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
