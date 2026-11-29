@@ -67,12 +67,20 @@ def extract_text_from_docx(file_path: str) -> str:
         print(f"Error reading DOCX: {e}")
     return "\n".join(paragraphs)
 
-def extract_text(file_path: str) -> str:
+def extract_text(file_path: str, timer: Optional[Any] = None) -> str:
     lower_path = file_path.lower()
     if lower_path.endswith(".pdf"):
-        text = extract_text_from_pdf(file_path)
+        if timer:
+            with timer.track_stage("pdf_text_extraction"):
+                text = extract_text_from_pdf(file_path)
+        else:
+            text = extract_text_from_pdf(file_path)
     elif lower_path.endswith(".docx") or lower_path.endswith(".doc"):
-        text = extract_text_from_docx(file_path)
+        if timer:
+            with timer.track_stage("docx_text_extraction"):
+                text = extract_text_from_docx(file_path)
+        else:
+            text = extract_text_from_docx(file_path)
     else:
         try:
             with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
@@ -421,66 +429,93 @@ def parse_structured_internship(chunk: str) -> Optional[Dict[str, Any]]:
         'raw_text': chunk
     }
 
-def parse_resume(file_path: str) -> dict:
-    text = extract_text(file_path)
+def parse_resume(file_path: str, timer: Optional[Any] = None) -> dict:
+    text = extract_text(file_path, timer=timer)
     text_lower = text.lower()
     
     # Extract technical skills across the entire document
-    extracted_skills_raw = []
-    for skill in TECH_SKILLS:
-        if skill == 'r':
-            pattern = r'\br\b(?![²\^=%\d])'
-            m = re.search(pattern, text_lower)
-            if m:
-                snippet = text_lower[max(0, m.start()-15):min(len(text_lower), m.end()+15)]
-                if any(term in snippet for term in ['regression', 'model', 'r²', 'r2', 'coefficient', 'r =']):
-                    continue
-                extracted_skills_raw.append(skill)
-        elif skill == 'c':
-            pattern = r'\bc\b(?![+#])'
-            if re.search(pattern, text_lower):
-                extracted_skills_raw.append(skill)
-        else:
-            pattern = r'\b' + re.escape(skill) + r'\b'
-            if re.search(pattern, text_lower):
-                extracted_skills_raw.append(skill)
-            
-    normalized_skills = normalize_skills(extracted_skills_raw)
-    
-    # Section-based extraction
-    sections = segment_sections(text)
-    
-    projects = parse_projects(sections.get("PROJECTS", ""))
-    experience = parse_experience(sections.get("EXPERIENCE", ""))
-    education = parse_education(sections.get("EDUCATION", ""))
-    certifications = parse_certifications(sections.get("CERTIFICATIONS", ""), sections.get("ACHIEVEMENTS", ""))
+    def _do_skill_extraction():
+        extracted = []
+        for skill in TECH_SKILLS:
+            if skill == 'r':
+                pattern = r'\br\b(?![²\^=%\d])'
+                m = re.search(pattern, text_lower)
+                if m:
+                    snippet = text_lower[max(0, m.start()-15):min(len(text_lower), m.end()+15)]
+                    if any(term in snippet for term in ['regression', 'model', 'r²', 'r2', 'coefficient', 'r =']):
+                        continue
+                    extracted.append(skill)
+            elif skill == 'c':
+                pattern = r'\bc\b(?![+#])'
+                if re.search(pattern, text_lower):
+                    extracted.append(skill)
+            else:
+                pattern = r'\b' + re.escape(skill) + r'\b'
+                if re.search(pattern, text_lower):
+                    extracted.append(skill)
+        return extracted
+
+    if timer:
+        with timer.track_stage("resume_skill_extraction"):
+            extracted_skills_raw = _do_skill_extraction()
+        with timer.track_stage("resume_skill_normalization"):
+            normalized_skills = normalize_skills(extracted_skills_raw)
+        with timer.track_stage("resume_section_segmentation"):
+            sections = segment_sections(text)
+            projects = parse_projects(sections.get("PROJECTS", ""))
+            experience = parse_experience(sections.get("EXPERIENCE", ""))
+            education = parse_education(sections.get("EDUCATION", ""))
+            certifications = parse_certifications(sections.get("CERTIFICATIONS", ""), sections.get("ACHIEVEMENTS", ""))
+    else:
+        extracted_skills_raw = _do_skill_extraction()
+        normalized_skills = normalize_skills(extracted_skills_raw)
+        sections = segment_sections(text)
+        projects = parse_projects(sections.get("PROJECTS", ""))
+        experience = parse_experience(sections.get("EXPERIENCE", ""))
+        education = parse_education(sections.get("EDUCATION", ""))
+        certifications = parse_certifications(sections.get("CERTIFICATIONS", ""), sections.get("ACHIEVEMENTS", ""))
     
     # Fallback to sentence parsing if section parsing didn't find items
     if not (projects and experience and education):
-        doc = nlp(text)
-        edu_keywords = ["b.tech", "b.e", "mca", "bca", "university", "college", "cgpa", "b.sc", "m.sc", "bachelors", "masters", "degree"]
-        exp_keywords = ["intern", "internship", "developer", "engineer", "worked", "experience", "role"]
-        cert_keywords = ["certified", "certification", "coursera", "udemy", "certificate"]
-        proj_keywords = ["project", "developed", "built", "created", "implemented"]
+        def _do_fallback():
+            doc = nlp(text)
+            edu_keywords = ["b.tech", "b.e", "mca", "bca", "university", "college", "cgpa", "b.sc", "m.sc", "bachelors", "masters", "degree"]
+            exp_keywords = ["intern", "internship", "developer", "engineer", "worked", "experience", "role"]
+            cert_keywords = ["certified", "certification", "coursera", "udemy", "certificate"]
+            proj_keywords = ["project", "developed", "built", "created", "implemented"]
 
-        for sent in doc.sents:
-            sent_text = sent.text.strip().replace('\n', ' ')
-            sent_lower = sent_text.lower()
-            if not education and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in edu_keywords) and len(sent_text) > 15:
-                education.append(sent_text)
-            elif not experience and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in exp_keywords) and len(sent_text) > 15:
-                experience.append(sent_text)
-            elif not certifications and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in cert_keywords) and len(sent_text) > 10:
-                certifications.append(sent_text)
-            elif not projects and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in proj_keywords) and len(sent_text) > 20:
-                projects.append(sent_text)
+            for sent in doc.sents:
+                sent_text = sent.text.strip().replace('\n', ' ')
+                sent_lower = sent_text.lower()
+                if not education and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in edu_keywords) and len(sent_text) > 15:
+                    education.append(sent_text)
+                elif not experience and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in exp_keywords) and len(sent_text) > 15:
+                    experience.append(sent_text)
+                elif not certifications and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in cert_keywords) and len(sent_text) > 10:
+                    certifications.append(sent_text)
+                elif not projects and any(re.search(r'\b' + re.escape(kw) + r'\b', sent_lower) for kw in proj_keywords) and len(sent_text) > 20:
+                    projects.append(sent_text)
+
+        if timer:
+            with timer.track_stage("resume_sentence_nlp_fallback"):
+                _do_fallback()
+        else:
+            _do_fallback()
 
     # Structured internship extraction from experience chunks
-    structured_experience = []
-    for exp_chunk in experience:
-        struct_item = parse_structured_internship(exp_chunk)
-        if struct_item:
-            structured_experience.append(struct_item)
+    def _do_structured_internships():
+        results = []
+        for exp_chunk in experience:
+            struct_item = parse_structured_internship(exp_chunk)
+            if struct_item:
+                results.append(struct_item)
+        return results
+
+    if timer:
+        with timer.track_stage("resume_structured_internship_parsing"):
+            structured_experience = _do_structured_internships()
+    else:
+        structured_experience = _do_structured_internships()
 
     print("\n--- NLP PARSER LOGS ---")
     print(f"Normalized skills count: {len(normalized_skills)}")

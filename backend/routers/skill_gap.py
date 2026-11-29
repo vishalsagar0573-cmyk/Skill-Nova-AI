@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 from dependencies.auth import get_current_user
 from models.user import User
+from services.profiler import PipelineTimer
 
 router = APIRouter()
 
@@ -42,7 +43,8 @@ def recalculate_skill_gap_for_user(
     db: Session, 
     user_id: int, 
     target_role_override: Optional[str] = None,
-    sync_preference_to_profile: bool = False
+    sync_preference_to_profile: bool = False,
+    timer: Optional[Any] = None
 ):
     student = db.query(StudentProfile).filter(StudentProfile.user_id == user_id).first()
     if not student:
@@ -171,8 +173,13 @@ def recalculate_skill_gap_for_user(
         }
 
     # Execute Skill Gap Engine
-    engine = SkillGapEngine()
-    result = engine.execute(db, job_data, comp_data)
+    if timer:
+        with timer.track_stage("skill_gap_engine_execute"):
+            engine = SkillGapEngine()
+            result = engine.execute(db, job_data, comp_data, timer=timer)
+    else:
+        engine = SkillGapEngine()
+        result = engine.execute(db, job_data, comp_data)
 
     # Save to DB
     gap_record = db.query(SkillGapAnalysis).filter(SkillGapAnalysis.user_id == user_id).first()
@@ -257,12 +264,19 @@ def calculate_skill_gap(
         target_role_override = payload.target_role if payload else None
         sync_preference = payload.sync_to_profile if payload and payload.sync_to_profile is not None else False
 
+        timer = PipelineTimer("skill_gap_calculation", user_id=user_id)
+        timer.start()
+
         record = recalculate_skill_gap_for_user(
             db=db,
             user_id=user_id,
             target_role_override=target_role_override,
-            sync_preference_to_profile=sync_preference
+            sync_preference_to_profile=sync_preference,
+            timer=timer
         )
+
+        timer.finish("success")
+        timer.save_to_db(db, user_id_override=user_id)
         
         student = db.query(StudentProfile).filter(StudentProfile.user_id == user_id).first()
         pref_role = student.preferred_job_role.strip() if student and student.preferred_job_role else None

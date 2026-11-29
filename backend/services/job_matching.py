@@ -256,14 +256,22 @@ class RuleBasedJobMatcher(BaseJobMatcher):
     def _normalize_skill(self, skill):
         return get_canonical_skill(str(skill)).lower().strip()
 
-    def calculate_similarity(self, user_text, job_text):
+    def calculate_similarity(self, user_text, job_text, timer=None):
         if not user_text.strip() or not job_text.strip():
             return 0.0
         try:
-            vectorizer = TfidfVectorizer(stop_words='english')
-            tfidf_matrix = vectorizer.fit_transform([user_text, job_text])
-            sim = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
-            return float(sim)
+            if timer:
+                with timer.track_stage("tfidf_vectorization"):
+                    vectorizer = TfidfVectorizer(stop_words='english')
+                    tfidf_matrix = vectorizer.fit_transform([user_text, job_text])
+                with timer.track_stage("cosine_similarity_calculation"):
+                    sim = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
+                return float(sim)
+            else:
+                vectorizer = TfidfVectorizer(stop_words='english')
+                tfidf_matrix = vectorizer.fit_transform([user_text, job_text])
+                sim = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
+                return float(sim)
         except Exception:
             return 0.0
 
@@ -312,13 +320,18 @@ class RuleBasedJobMatcher(BaseJobMatcher):
             
         return " ".join(text_parts)
 
-    def calculate_role_score(self, profile, role):
+    def calculate_role_score(self, profile, role, timer=None):
         reasons = []
         score = 0.0
         
         # 1. Technical Skills (Required) - 50%
         req_skills = role.required_skills or []
-        matched_req = self.match_skills(profile, req_skills)
+        if timer:
+            with timer.track_stage("job_required_skill_matching"):
+                matched_req = self.match_skills(profile, req_skills)
+        else:
+            matched_req = self.match_skills(profile, req_skills)
+            
         if req_skills:
             skill_ratio = len(matched_req) / len(req_skills)
             score += skill_ratio * self.weights["technical_skills"] * 100
@@ -333,7 +346,12 @@ class RuleBasedJobMatcher(BaseJobMatcher):
             
         # 2. Preferred Skills - 5%
         pref_skills = role.preferred_skills or []
-        matched_pref = self.match_skills(profile, pref_skills)
+        if timer:
+            with timer.track_stage("job_preferred_skill_matching"):
+                matched_pref = self.match_skills(profile, pref_skills)
+        else:
+            matched_pref = self.match_skills(profile, pref_skills)
+            
         if pref_skills:
             pref_ratio = len(matched_pref) / len(pref_skills)
             score += pref_ratio * self.weights["preferred_skills"] * 100
@@ -343,7 +361,7 @@ class RuleBasedJobMatcher(BaseJobMatcher):
         # 3. TF-IDF Text Similarity (Projects 15%, Internships 10%)
         user_text = self._extract_user_text(profile)
         job_text = role.description or ""
-        sim_score = self.calculate_similarity(user_text, job_text)
+        sim_score = self.calculate_similarity(user_text, job_text, timer=timer)
         
         if profile.get("projects"):
             proj_score = min(0.5 + (sim_score * 0.5), 1.0) * self.weights["projects"] * 100
@@ -394,10 +412,14 @@ class RuleBasedJobMatcher(BaseJobMatcher):
             "reasons": reasons
         }
 
-    def recommend_best_role(self, profile, roles):
+    def recommend_best_role(self, profile, roles, timer=None):
+        if timer:
+            with timer.track_stage("job_candidate_evidence_extraction"):
+                _ = extract_candidate_evidence(profile)
+
         all_matches = []
         for r in roles:
-            match_data = self.calculate_role_score(profile, r)
+            match_data = self.calculate_role_score(profile, r, timer=timer)
             all_matches.append(match_data)
             
         all_matches.sort(key=lambda x: x["score"], reverse=True)
@@ -422,5 +444,5 @@ class JobCompatibilityEngine:
     def __init__(self, matcher: BaseJobMatcher = None):
         self.matcher = matcher or RuleBasedJobMatcher()
         
-    def evaluate(self, profile_data, roles):
-        return self.matcher.recommend_best_role(profile_data, roles)
+    def evaluate(self, profile_data, roles, timer=None):
+        return self.matcher.recommend_best_role(profile_data, roles, timer=timer)

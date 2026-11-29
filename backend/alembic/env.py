@@ -19,7 +19,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from database import Base, DATABASE_URL
-from models import user, resume, job, course, student_profile, competency_profile, skill_gap
+from models import user, resume, job, course, student_profile, competency_profile, skill_gap, benchmark
 
 # add your model's MetaData object here
 # for 'autogenerate' support

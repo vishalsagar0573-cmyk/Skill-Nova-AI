@@ -184,18 +184,31 @@ class ScoringEngine:
     def calculate_softskills(self, profile_data):
         return self._calculate_domain_score(profile_data, self.domains["soft_skills"])
 
-    def calculate_all(self, profile_data):
+    def calculate_all(self, profile_data, timer=None):
         scores = {}
         explanations = {}
         
-        scores["overall_score"], explanations["overall_score"] = self.calculate_overall(profile_data)
-        scores["frontend_score"], explanations["frontend_score"] = self.calculate_frontend(profile_data)
-        scores["backend_score"], explanations["backend_score"] = self.calculate_backend(profile_data)
-        scores["database_score"], explanations["database_score"] = self.calculate_database(profile_data)
-        scores["ai_ml_score"], explanations["ai_ml_score"] = self.calculate_ai_ml(profile_data)
-        scores["data_science_score"], explanations["data_science_score"] = self.calculate_data_science(profile_data)
-        scores["cloud_score"], explanations["cloud_score"] = self.calculate_cloud(profile_data)
-        scores["programming_score"], explanations["programming_score"] = self.calculate_programming(profile_data)
-        scores["soft_skill_score"], explanations["soft_skill_score"] = self.calculate_softskills(profile_data)
+        if timer:
+            with timer.track_stage("competency_overall_score_calculation"):
+                scores["overall_score"], explanations["overall_score"] = self.calculate_overall(profile_data)
+            with timer.track_stage("competency_domain_scores_calculation"):
+                scores["frontend_score"], explanations["frontend_score"] = self.calculate_frontend(profile_data)
+                scores["backend_score"], explanations["backend_score"] = self.calculate_backend(profile_data)
+                scores["database_score"], explanations["database_score"] = self.calculate_database(profile_data)
+                scores["ai_ml_score"], explanations["ai_ml_score"] = self.calculate_ai_ml(profile_data)
+                scores["data_science_score"], explanations["data_science_score"] = self.calculate_data_science(profile_data)
+                scores["cloud_score"], explanations["cloud_score"] = self.calculate_cloud(profile_data)
+                scores["programming_score"], explanations["programming_score"] = self.calculate_programming(profile_data)
+                scores["soft_skill_score"], explanations["soft_skill_score"] = self.calculate_softskills(profile_data)
+        else:
+            scores["overall_score"], explanations["overall_score"] = self.calculate_overall(profile_data)
+            scores["frontend_score"], explanations["frontend_score"] = self.calculate_frontend(profile_data)
+            scores["backend_score"], explanations["backend_score"] = self.calculate_backend(profile_data)
+            scores["database_score"], explanations["database_score"] = self.calculate_database(profile_data)
+            scores["ai_ml_score"], explanations["ai_ml_score"] = self.calculate_ai_ml(profile_data)
+            scores["data_science_score"], explanations["data_science_score"] = self.calculate_data_science(profile_data)
+            scores["cloud_score"], explanations["cloud_score"] = self.calculate_cloud(profile_data)
+            scores["programming_score"], explanations["programming_score"] = self.calculate_programming(profile_data)
+            scores["soft_skill_score"], explanations["soft_skill_score"] = self.calculate_softskills(profile_data)
         
         return scores, explanations

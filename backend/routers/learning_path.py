@@ -12,6 +12,7 @@ from models.skill_gap import SkillGapAnalysis
 from services.learning_path import LearningPathService
 from services.normalizer import get_canonical_skill
 from services.evidence import EvidenceService
+from services.profiler import PipelineTimer
 
 router = APIRouter()
 
@@ -65,7 +66,14 @@ def get_student_learning_path(
     """
     try:
         user_id = current_user.id
-        path_data = LearningPathService.build_student_learning_path(db, user_id)
+        timer = PipelineTimer("learning_path_generation", user_id=user_id)
+        timer.start()
+
+        with timer.track_stage("learning_path_build"):
+            path_data = LearningPathService.build_student_learning_path(db, user_id)
+
+        timer.finish("success")
+        timer.save_to_db(db, user_id_override=user_id)
         return path_data
     except Exception as e:
         import traceback

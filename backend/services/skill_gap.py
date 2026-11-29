@@ -150,37 +150,66 @@ class RuleBasedSkillGapEngine(BaseSkillGapEngine):
         ]
         return roadmap
 
-    def analyze_gap(self, db: Session, job_match_data: dict, competency_data: dict):
+    def analyze_gap(self, db: Session, job_match_data: dict, competency_data: dict, timer=None):
         target_role = job_match_data.get("role", "Unknown Role")
         job_score = job_match_data.get("compatibility_score", 0.0)
         missing_skills_raw = job_match_data.get("missing_skills", [])
         
         # 1. Prioritize Skills & Calc Gap
-        prioritized = self._prioritize_missing_skills(missing_skills_raw)
-        gap_percentage = self._calculate_gap_percentage(prioritized["total_gap_points"])
+        if timer:
+            with timer.track_stage("skill_gap_prioritization"):
+                prioritized = self._prioritize_missing_skills(missing_skills_raw)
+                gap_percentage = self._calculate_gap_percentage(prioritized["total_gap_points"])
+        else:
+            prioritized = self._prioritize_missing_skills(missing_skills_raw)
+            gap_percentage = self._calculate_gap_percentage(prioritized["total_gap_points"])
         
         # 2. Recommended Resources
-        recommended_resources = {}
-        for skill_data in prioritized["skills"]:
-            skill = skill_data["skill"]
-            recommended_resources[skill] = self._find_learning_resources(db, skill)
+        if timer:
+            with timer.track_stage("skill_gap_learning_resource_lookup"):
+                recommended_resources = {}
+                for skill_data in prioritized["skills"]:
+                    skill = skill_data["skill"]
+                    recommended_resources[skill] = self._find_learning_resources(db, skill)
+        else:
+            recommended_resources = {}
+            for skill_data in prioritized["skills"]:
+                skill = skill_data["skill"]
+                recommended_resources[skill] = self._find_learning_resources(db, skill)
             
         # 3. Action Plan & Roadmap
-        action_plan = self._generate_action_plan(prioritized["skills"], db)
-        roadmap = self._generate_career_roadmap(prioritized["skills"])
+        if timer:
+            with timer.track_stage("skill_gap_action_plan_and_roadmap_generation"):
+                action_plan = self._generate_action_plan(prioritized["skills"], db)
+                roadmap = self._generate_career_roadmap(prioritized["skills"])
+        else:
+            action_plan = self._generate_action_plan(prioritized["skills"], db)
+            roadmap = self._generate_career_roadmap(prioritized["skills"])
         
         # 4. Weighted Career Readiness Score
-        # (Competency * W1) + (Job Compatibility * W2) + ((100 - Gap) * W3) + (Profile Completion * W4)
-        comp_score = competency_data.get("overall_score", 0.0)
-        prof_completion = self._calculate_profile_completion(competency_data)
-        gap_inverse = max(100.0 - gap_percentage, 0.0)
-        
-        readiness_score = (
-            (comp_score * self.weights["competency"]) +
-            (job_score * self.weights["job_compatibility"]) +
-            (gap_inverse * self.weights["skill_gap_inverse"]) +
-            (prof_completion * self.weights["profile_completion"])
-        )
+        if timer:
+            with timer.track_stage("skill_gap_readiness_calculation"):
+                comp_score = competency_data.get("overall_score", 0.0)
+                prof_completion = self._calculate_profile_completion(competency_data)
+                gap_inverse = max(100.0 - gap_percentage, 0.0)
+                
+                readiness_score = (
+                    (comp_score * self.weights["competency"]) +
+                    (job_score * self.weights["job_compatibility"]) +
+                    (gap_inverse * self.weights["skill_gap_inverse"]) +
+                    (prof_completion * self.weights["profile_completion"])
+                )
+        else:
+            comp_score = competency_data.get("overall_score", 0.0)
+            prof_completion = self._calculate_profile_completion(competency_data)
+            gap_inverse = max(100.0 - gap_percentage, 0.0)
+            
+            readiness_score = (
+                (comp_score * self.weights["competency"]) +
+                (job_score * self.weights["job_compatibility"]) +
+                (gap_inverse * self.weights["skill_gap_inverse"]) +
+                (prof_completion * self.weights["profile_completion"])
+            )
         
         return {
             "target_role": target_role,
@@ -196,5 +225,5 @@ class SkillGapEngine:
     def __init__(self, matcher: BaseSkillGapEngine = None):
         self.matcher = matcher or RuleBasedSkillGapEngine()
         
-    def execute(self, db: Session, job_match_data: dict, competency_data: dict):
-        return self.matcher.analyze_gap(db, job_match_data, competency_data)
+    def execute(self, db: Session, job_match_data: dict, competency_data: dict, timer=None):
+        return self.matcher.analyze_gap(db, job_match_data, competency_data, timer=timer)

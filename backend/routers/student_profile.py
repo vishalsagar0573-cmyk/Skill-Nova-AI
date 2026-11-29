@@ -2,7 +2,7 @@ import os
 import re
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import List, Optional, Any
 from pydantic import BaseModel, model_validator
 from datetime import date
 from dependencies.auth import get_current_user
@@ -10,6 +10,7 @@ from models.user import User
 from models.resume import Resume
 from database import get_db
 from models import student_profile as models
+from services.profiler import PipelineTimer
 
 def validate_calendar_date(val: Optional[str], field_name: str) -> Optional[date]:
     if not val or not str(val).strip():
@@ -231,7 +232,7 @@ def is_resume_authoritatively_verified(db: Optional[Session], user_id: Optional[
 
     return False
 
-def calculate_completion(profile: models.StudentProfile, db: Optional[Session] = None) -> int:
+def calculate_completion(profile: models.StudentProfile, db: Optional[Session] = None, timer: Optional[Any] = None) -> int:
     """
     Authoritative Profile Completion (0-100%):
     - Basic Profile Info: up to 50% across 13 slots:
@@ -418,16 +419,27 @@ def create_or_update_profile(profile_data: StudentProfileCreate, db: Session = D
 @router.get("/me", response_model=StudentProfileResponse)
 def get_my_profile(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     user_id = current_user.id
-    profile = db.query(models.StudentProfile).filter(models.StudentProfile.user_id == user_id).first()
-    if not profile:
-        raise HTTPException(status_code=404, detail="Profile not found")
-    
-    # Recalculate completion dynamically
-    profile.profile_completion = calculate_completion(profile, db=db)
-    db.commit()
-    db.refresh(profile)
-    
-    return profile
+    timer = PipelineTimer(pipeline_type="student_profile_retrieval", user_id=user_id).start()
+    try:
+        with timer.track_stage("student_profile_db_fetch"):
+            profile = db.query(models.StudentProfile).filter(models.StudentProfile.user_id == user_id).first()
+            if not profile:
+                raise HTTPException(status_code=404, detail="Profile not found")
+        
+        # Recalculate completion dynamically
+        with timer.track_stage("profile_completeness_calculation"):
+            profile.profile_completion = calculate_completion(profile, db=db, timer=timer)
+            
+        with timer.track_stage("student_profile_db_update"):
+            db.commit()
+            db.refresh(profile)
+            
+        timer.finish(status="success").save_to_db(db)
+        return profile
+    except Exception as exc:
+        if not isinstance(exc, HTTPException) or exc.status_code != 404:
+            timer.finish(status="failed", error_message=str(exc)).save_to_db(db)
+        raise
 
 @router.put("/me", response_model=StudentProfileResponse)
 def update_student_profile(
@@ -436,74 +448,86 @@ def update_student_profile(
     current_user: User = Depends(get_current_user)
 ):
     user_id = current_user.id
-    profile = db.query(models.StudentProfile).filter(models.StudentProfile.user_id == user_id).first()
-    
-    if not profile:
-        # If not found, create it (Upsert)
-        return create_or_update_profile(StudentProfileCreate(**profile_data.model_dump()), db, current_user)
-
-    old_preferred_role = profile.preferred_job_role
-
-    # Update basic info
-    update_data = profile_data.model_dump(exclude={"projects", "internships", "certifications"}, exclude_unset=True)
-    if is_resume_authoritatively_verified(db, user_id):
-        update_data["resume_uploaded"] = True
-    elif "resume_uploaded" not in update_data:
-        update_data["resume_uploaded"] = profile.resume_uploaded
-
-    for key, value in update_data.items():
-        setattr(profile, key, value)
-        
-    # Recreate nested arrays
-    db.query(models.StudentProject).filter(models.StudentProject.student_id == profile.id).delete()
-    db.query(models.StudentInternship).filter(models.StudentInternship.student_id == profile.id).delete()
-    db.query(models.StudentCertification).filter(models.StudentCertification.student_id == profile.id).delete()
-    db.commit()
-    
-    if profile_data.projects:
-        for proj in profile_data.projects:
-            db.add(models.StudentProject(**proj.model_dump(), student_id=profile.id))
+    timer = PipelineTimer(pipeline_type="student_profile_update", user_id=user_id).start()
+    try:
+        with timer.track_stage("student_profile_db_fetch"):
+            profile = db.query(models.StudentProfile).filter(models.StudentProfile.user_id == user_id).first()
             
-    if profile_data.internships:
-        for intern in profile_data.internships:
-            intern_dict = sync_internship_duration(intern.model_dump())
-            db.add(models.StudentInternship(**intern_dict, student_id=profile.id))
-            
-    if profile_data.certifications:
-        for cert in profile_data.certifications:
-            db.add(models.StudentCertification(**cert.model_dump(), student_id=profile.id))
-            
-    db.commit()
-    db.refresh(profile)
-    
-    profile.profile_completion = calculate_completion(profile, db=db)
-    db.commit()
-    db.refresh(profile)
+            if not profile:
+                # If not found, create it (Upsert)
+                timer.finish(status="success").save_to_db(db)
+                return create_or_update_profile(StudentProfileCreate(**profile_data.model_dump()), db, current_user)
 
-    # Profile synchronization: Recalculate Skill Gap only when preferred_job_role actually changes
-    new_preferred_role = profile.preferred_job_role
-    role_changed = (old_preferred_role or "").strip().lower() != (new_preferred_role or "").strip().lower()
-    if role_changed and new_preferred_role and new_preferred_role.strip():
-        from models.competency_profile import CompetencyProfile
-        comp = db.query(CompetencyProfile).filter(CompetencyProfile.user_id == user_id).first()
-        if comp and comp.competency_json:
-            comp_json = dict(comp.competency_json)
-            comp_json["preferred_job_role"] = new_preferred_role.strip()
-            comp.competency_json = comp_json
+        old_preferred_role = profile.preferred_job_role
+
+        with timer.track_stage("student_profile_fields_update"):
+            # Update basic info
+            update_data = profile_data.model_dump(exclude={"projects", "internships", "certifications"}, exclude_unset=True)
+            if is_resume_authoritatively_verified(db, user_id):
+                update_data["resume_uploaded"] = True
+            elif "resume_uploaded" not in update_data:
+                update_data["resume_uploaded"] = profile.resume_uploaded
+
+            for key, value in update_data.items():
+                setattr(profile, key, value)
+                
+        with timer.track_stage("student_profile_nested_items_sync"):
+            # Recreate nested arrays
+            db.query(models.StudentProject).filter(models.StudentProject.student_id == profile.id).delete()
+            db.query(models.StudentInternship).filter(models.StudentInternship.student_id == profile.id).delete()
+            db.query(models.StudentCertification).filter(models.StudentCertification.student_id == profile.id).delete()
             db.commit()
+            
+            if profile_data.projects:
+                for proj in profile_data.projects:
+                    db.add(models.StudentProject(**proj.model_dump(), student_id=profile.id))
+                    
+            if profile_data.internships:
+                for intern in profile_data.internships:
+                    intern_dict = sync_internship_duration(intern.model_dump())
+                    db.add(models.StudentInternship(**intern_dict, student_id=profile.id))
+                    
+            if profile_data.certifications:
+                for cert in profile_data.certifications:
+                    db.add(models.StudentCertification(**cert.model_dump(), student_id=profile.id))
+                    
+            db.commit()
+            db.refresh(profile)
+            
+        with timer.track_stage("profile_completeness_calculation"):
+            profile.profile_completion = calculate_completion(profile, db=db, timer=timer)
+            db.commit()
+            db.refresh(profile)
 
-        from routers.skill_gap import recalculate_skill_gap_for_user
-        try:
-            recalculate_skill_gap_for_user(
-                db=db,
-                user_id=user_id,
-                target_role_override=new_preferred_role.strip(),
-                sync_preference_to_profile=False
-            )
-        except Exception:
-            pass
-    
-    return profile
+        # Profile synchronization: Recalculate Skill Gap only when preferred_job_role actually changes
+        new_preferred_role = profile.preferred_job_role
+        role_changed = (old_preferred_role or "").strip().lower() != (new_preferred_role or "").strip().lower()
+        if role_changed and new_preferred_role and new_preferred_role.strip():
+            with timer.track_stage("student_profile_skill_gap_resync"):
+                from models.competency_profile import CompetencyProfile
+                comp = db.query(CompetencyProfile).filter(CompetencyProfile.user_id == user_id).first()
+                if comp and comp.competency_json:
+                    comp_json = dict(comp.competency_json)
+                    comp_json["preferred_job_role"] = new_preferred_role.strip()
+                    comp.competency_json = comp_json
+                    db.commit()
+
+                from routers.skill_gap import recalculate_skill_gap_for_user
+                try:
+                    recalculate_skill_gap_for_user(
+                        db=db,
+                        user_id=user_id,
+                        target_role_override=new_preferred_role.strip(),
+                        sync_preference_to_profile=False
+                    )
+                except Exception:
+                    pass
+        
+        timer.finish(status="success").save_to_db(db)
+        return profile
+    except Exception as exc:
+        timer.finish(status="failed", error_message=str(exc)).save_to_db(db)
+        raise
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 def delete_student_profile(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

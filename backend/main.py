@@ -9,7 +9,8 @@ from models import course as course_models
 from models import student_profile as student_profile_models
 from models import competency_profile as competency_profile_models
 from models import skill_gap as skill_gap_models
-from routers import resume, jobs, recommendations, student_profile, competency_profile, job_compatibility, skill_gap, dashboard, auth, ml, learning_path
+from models import benchmark as benchmark_models
+from routers import resume, jobs, recommendations, student_profile, competency_profile, job_compatibility, skill_gap, dashboard, auth, ml, learning_path, benchmark
 # Auto-create tables on startup
 user_models.Base.metadata.create_all(bind=engine)
 resume_models.Base.metadata.create_all(bind=engine)
@@ -18,6 +19,7 @@ course_models.Base.metadata.create_all(bind=engine)
 student_profile_models.Base.metadata.create_all(bind=engine)
 competency_profile_models.Base.metadata.create_all(bind=engine)
 skill_gap_models.Base.metadata.create_all(bind=engine)
+benchmark_models.Base.metadata.create_all(bind=engine)
 
 def seed_data():
     """Seeds the database with highly realistic job roles and courses."""
@@ -181,6 +183,7 @@ app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Dashboard"]
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(ml.router, prefix="/api/ml", tags=["Machine Learning"])
 app.include_router(learning_path.router, prefix="/api/learning-path", tags=["Learning Path"])
+app.include_router(benchmark.router, prefix="/api/benchmark", tags=["Benchmark"])
 
 @app.get("/")
 def health_check():
