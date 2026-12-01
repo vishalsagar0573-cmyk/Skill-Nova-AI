@@ -66,6 +66,12 @@ def get_student_learning_path(
     """
     try:
         user_id = current_user.id
+        has_gap = (
+            db.query(SkillGapAnalysis.id)
+            .filter(SkillGapAnalysis.user_id == user_id)
+            .first()
+            is not None
+        )
         timer = PipelineTimer("learning_path_generation", user_id=user_id)
         timer.start()
 
@@ -73,7 +79,8 @@ def get_student_learning_path(
             path_data = LearningPathService.build_student_learning_path(db, user_id)
 
         timer.finish("success")
-        timer.save_to_db(db, user_id_override=user_id)
+        if has_gap:
+            timer.save_to_db(db, user_id_override=user_id)
         return path_data
     except Exception as e:
         import traceback

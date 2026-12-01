@@ -37,17 +37,18 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
     loadLearningPath();
   }, [targetRole]);
 
-  const loadLearningPath = async () => {
-    setLoading(true);
+  const loadLearningPath = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const data = await getLearningPath();
       setLearningPath(data);
+      if (onProgressUpdated) onProgressUpdated(data);
     } catch (err) {
       console.error('Failed to load learning path:', err);
       setError('Unable to load learning path. Please ensure your Skill Gap analysis is calculated.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -65,73 +66,13 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
     setUpdatingId(targetResourceId);
     setError('');
 
-    // Optimistic state snapshot for rollback
-    const prevPath = learningPath;
-
     try {
-      // Optimistic update
-      setLearningPath(current => {
-        if (!current) return current;
-        const newStages = current.stages.map(stage => ({
-          ...stage,
-          steps: stage.steps.map(s => {
-            if (s.skill === step.skill) {
-              const updatedStatus = newStatus;
-              let isStepCompleted = updatedStatus === 'Completed';
-              let isStepInProgress = updatedStatus === 'In Progress';
-              return {
-                ...s,
-                step_status: updatedStatus,
-                is_completed: isStepCompleted,
-                is_in_progress: isStepInProgress,
-                primary_resource: s.primary_resource ? {
-                  ...s.primary_resource,
-                  status: (s.primary_resource.id === targetResourceId) ? newStatus : s.primary_resource.status
-                } : null,
-                supplementary_resources: (s.supplementary_resources || []).map(sup => (
-                  sup.id === targetResourceId ? { ...sup, status: newStatus } : sup
-                ))
-              };
-            }
-            return s;
-          })
-        }));
-
-        // Recalculate completed count
-        let completed = 0;
-        let inProg = 0;
-        let total = current.total_steps || 1;
-        newStages.forEach(st => {
-          st.steps.forEach(stStep => {
-            if (stStep.is_completed) completed += 1;
-            else if (stStep.is_in_progress) inProg += 1;
-          });
-        });
-
-        const progressPct = total > 0 
-          ? Math.min(100.0, Math.round(((completed + 0.5 * inProg) / total) * 1000) / 10) 
-          : 100.0;
-
-        return {
-          ...current,
-          completed_steps: completed,
-          in_progress_steps: inProg,
-          path_progress_percentage: progressPct,
-          stages: newStages
-        };
-      });
-
-      // API Call
-      const res = await updateStepProgress(targetResourceId, newStatus);
-      if (res) {
-        setLearningPath(res);
-        if (onProgressUpdated) onProgressUpdated(res);
-      }
+      // Wait for backend confirmation before updating full learning-path state
+      await updateStepProgress(targetResourceId, newStatus);
+      await loadLearningPath(true);
     } catch (err) {
       console.error('Error updating step progress:', err);
       setError(err?.response?.data?.detail || 'Failed to update progress.');
-      // Rollback
-      setLearningPath(prevPath);
     } finally {
       setUpdatingId(null);
     }
@@ -141,29 +82,12 @@ export default function SimpleLearningPath({ targetRole, onProgressUpdated }) {
     setUpdatingId('capstone');
     setError('');
 
-    const prevPath = learningPath;
-
     try {
-      setLearningPath(current => {
-        if (!current || !current.capstone_project) return current;
-        return {
-          ...current,
-          capstone_project: {
-            ...current.capstone_project,
-            status: newStatus
-          }
-        };
-      });
-
-      const res = await updateCapstoneStatus(newStatus);
-      if (res) {
-        setLearningPath(res);
-        if (onProgressUpdated) onProgressUpdated(res);
-      }
+      await updateCapstoneStatus(newStatus);
+      await loadLearningPath(true);
     } catch (err) {
       console.error('Error updating capstone status:', err);
       setError(err?.response?.data?.detail || 'Failed to update capstone status.');
-      setLearningPath(prevPath);
     } finally {
       setUpdatingId(null);
     }

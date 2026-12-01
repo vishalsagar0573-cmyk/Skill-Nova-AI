@@ -13,7 +13,8 @@ import {
   ShieldCheck, 
   Settings, 
   X,
-  UserCircle
+  UserCircle,
+  Activity
 } from 'lucide-react';
 import SkillNovaLogo from '../common/SkillNovaLogo';
 import { useTheme } from '../../context/ThemeContext';
@@ -40,6 +41,7 @@ export default function Sidebar({
     { id: 'job-matches', label: 'Job Matches', icon: Target, to: '/job-compatibility', type: 'route' },
     { id: 'skill-gap', label: 'Skill Gap', icon: Zap, to: '/skill-gap', type: 'route' },
     { id: 'learning-path', label: 'Learning Path', icon: BookOpen, to: '/learning-path', type: 'route' },
+    { id: 'ai-benchmark', label: 'AI Benchmark', icon: Activity, to: '/ai-benchmark', type: 'route' },
     { id: 'evidence', label: 'Projects & Evidence', icon: FolderGit2, type: 'action', action: onOpenEvidence },
     { id: 'mentor-reviews', label: 'Mentor Reviews', icon: ShieldCheck, type: 'action', action: onOpenMentorReviews },
     { id: 'settings', label: 'Settings', icon: Settings, type: 'action', action: onOpenSettings },

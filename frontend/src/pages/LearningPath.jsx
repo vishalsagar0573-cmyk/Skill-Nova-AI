@@ -18,7 +18,7 @@ import { useTheme } from '../context/ThemeContext';
 export default function LearningPath() {
   const { isDark } = useTheme();
   const [loading, setLoading] = useState(true);
-  const [targetRole, setTargetRole] = useState('Machine Learning Engineer');
+  const [targetRole, setTargetRole] = useState(null);
   const [readinessScore, setReadinessScore] = useState(0);
 
   useEffect(() => {
@@ -27,15 +27,24 @@ export default function LearningPath() {
 
   const fetchTargetRole = async () => {
     try {
-      const res = await axios.get('http://localhost:8000/api/skill-gap/analyze');
+      const res = await axios.get('http://localhost:8000/api/skill-gap/me');
       if (res.data) {
-        setTargetRole(res.data.target_role || 'Machine Learning Engineer');
+        setTargetRole(res.data.target_role || null);
         setReadinessScore(res.data.career_readiness_score || 0);
       }
     } catch (err) {
       console.warn('Skill gap endpoint warning:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePathSynced = (pathData) => {
+    if (pathData?.target_role && !targetRole) {
+      setTargetRole(pathData.target_role);
+    }
+    if (pathData?.career_readiness_score !== undefined) {
+      setReadinessScore(pathData.career_readiness_score);
     }
   };
 
@@ -70,7 +79,7 @@ export default function LearningPath() {
             isDark ? 'text-[#A7A29A]' : 'text-[#625B50]'
           }`}>
             <CheckCircle2 className={`w-4 h-4 shrink-0 ${isDark ? 'text-[#D4AF78]' : 'text-[#7E5824]'}`} />
-            <span>Targeting <strong className={`font-semibold ${isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'}`}>{targetRole}</strong> with verified primary & supplementary resources.</span>
+            <span>Targeting <strong className={`font-semibold ${isDark ? 'text-[#F3EBDD]' : 'text-[#202333]'}`}>{targetRole || 'your target role'}</strong> with verified primary & supplementary resources.</span>
           </p>
         </div>
 
@@ -102,7 +111,7 @@ export default function LearningPath() {
       <div className="mb-8">
         <SimpleLearningPath 
           targetRole={targetRole} 
-          onProgressUpdated={fetchTargetRole} 
+          onProgressUpdated={handlePathSynced} 
         />
       </div>
     </div>

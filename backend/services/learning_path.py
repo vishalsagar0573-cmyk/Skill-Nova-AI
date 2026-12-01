@@ -336,15 +336,13 @@ class LearningPathService:
             }
         ]
 
-        # Calculate Overall Path Progress Percentage (Step-Based, no denominator inflation)
+        # Calculate Overall Path Progress Percentage (Completed steps only, no denominator inflation)
         if total_steps_count == 0:
             is_role_ready = True
             path_progress_percentage = 100.0
         else:
             is_role_ready = False
-            # Each completed step contributes 100 / total, in-progress contributes 50 / total
-            total_earned = (completed_steps_count * 100.0) + (in_progress_steps_count * 50.0)
-            path_progress_percentage = round(total_earned / total_steps_count, 2)
+            path_progress_percentage = round((completed_steps_count / total_steps_count) * 100.0, 2)
 
         # Capstone Milestone Persistence & Specification
         capstone_spec = generate_capstone_spec(target_role)

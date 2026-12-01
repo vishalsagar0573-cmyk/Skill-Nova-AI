@@ -1,9 +1,12 @@
+import json
+import os
+from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, desc
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 from typing import List, Optional, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 
 from database import get_db
 from dependencies.auth import get_current_user
@@ -11,6 +14,14 @@ from models.user import User
 from models.benchmark import PipelineBenchmarkRun, PipelineStageMetric
 
 router = APIRouter()
+
+
+def _serialize_utc_dt(dt: Optional[datetime]) -> Optional[str]:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.isoformat() + "Z"
+    return dt.astimezone(timezone.utc).replace(tzinfo=None).isoformat() + "Z"
 
 
 # =============================================================================
@@ -28,6 +39,10 @@ class StageMetricResponse(BaseModel):
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
 
+    @field_serializer("started_at", "completed_at")
+    def serialize_dt(self, dt: Optional[datetime]) -> Optional[str]:
+        return _serialize_utc_dt(dt)
+
     class Config:
         from_attributes = True
 
@@ -43,8 +58,20 @@ class BenchmarkRunResponse(BaseModel):
     created_at: Optional[datetime] = None
     stages: List[StageMetricResponse] = []
 
+    @field_serializer("started_at", "completed_at", "created_at")
+    def serialize_dt(self, dt: Optional[datetime]) -> Optional[str]:
+        return _serialize_utc_dt(dt)
+
     class Config:
         from_attributes = True
+
+
+class LatestByTypeResponse(BaseModel):
+    overall: Optional[BenchmarkRunResponse] = None
+    resume_upload: Optional[BenchmarkRunResponse] = None
+    career_prediction: Optional[BenchmarkRunResponse] = None
+    learning_path_generation: Optional[BenchmarkRunResponse] = None
+    by_type: Dict[str, BenchmarkRunResponse] = {}
 
 
 class BenchmarkSummaryResponse(BaseModel):
@@ -69,25 +96,7 @@ class StageDescriptionResponse(BaseModel):
 # ENDPOINTS
 # =============================================================================
 
-@router.get("/pipeline/latest", response_model=Optional[BenchmarkRunResponse])
-def get_latest_benchmark(
-    pipeline_type: Optional[str] = Query(None, description="Filter by pipeline type"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Returns the most recent benchmark run for the authenticated user."""
-    query = (
-        db.query(PipelineBenchmarkRun)
-        .options(joinedload(PipelineBenchmarkRun.stage_metrics))
-        .filter(PipelineBenchmarkRun.user_id == current_user.id)
-    )
-    if pipeline_type:
-        query = query.filter(PipelineBenchmarkRun.pipeline_type == pipeline_type)
-
-    run = query.order_by(desc(PipelineBenchmarkRun.created_at)).first()
-    if not run:
-        return None
-
+def _to_run_response(run: PipelineBenchmarkRun) -> BenchmarkRunResponse:
     return BenchmarkRunResponse(
         id=run.id,
         pipeline_type=run.pipeline_type,
@@ -107,10 +116,88 @@ def get_latest_benchmark(
                 status=s.status,
                 error_type=s.error_type,
                 started_at=s.started_at,
-                completed_at=s.completed_at
+                completed_at=s.completed_at,
             )
             for s in run.stage_metrics
-        ]
+        ],
+    )
+
+
+@router.get("/pipeline/latest", response_model=Optional[BenchmarkRunResponse])
+def get_latest_benchmark(
+    pipeline_type: Optional[str] = Query(None, description="Filter by pipeline type"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Returns the most recent benchmark run for the authenticated user."""
+    query = (
+        db.query(PipelineBenchmarkRun)
+        .options(joinedload(PipelineBenchmarkRun.stage_metrics))
+        .filter(PipelineBenchmarkRun.user_id == current_user.id)
+    )
+    if pipeline_type:
+        query = query.filter(PipelineBenchmarkRun.pipeline_type == pipeline_type)
+
+    run = query.order_by(desc(PipelineBenchmarkRun.created_at), desc(PipelineBenchmarkRun.id)).first()
+    if not run:
+        return None
+
+    return _to_run_response(run)
+
+
+@router.get("/pipeline/latest-by-type", response_model=LatestByTypeResponse)
+def get_latest_benchmark_by_type(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Returns the latest SUCCESSFUL execution for each pipeline type and overall
+    for the authenticated user, using a single window-function query.
+    """
+    ranked_subq = (
+        db.query(
+            PipelineBenchmarkRun.id.label("run_id"),
+            func.row_number()
+            .over(
+                partition_by=PipelineBenchmarkRun.pipeline_type,
+                order_by=(
+                    desc(PipelineBenchmarkRun.created_at),
+                    desc(PipelineBenchmarkRun.id),
+                ),
+            )
+            .label("rn"),
+        )
+        .filter(
+            PipelineBenchmarkRun.user_id == current_user.id,
+            PipelineBenchmarkRun.status == "success",
+        )
+        .subquery()
+    )
+
+    latest_runs = (
+        db.query(PipelineBenchmarkRun)
+        .options(joinedload(PipelineBenchmarkRun.stage_metrics))
+        .join(ranked_subq, PipelineBenchmarkRun.id == ranked_subq.c.run_id)
+        .filter(ranked_subq.c.rn == 1)
+        .order_by(desc(PipelineBenchmarkRun.created_at), desc(PipelineBenchmarkRun.id))
+        .all()
+    )
+
+    by_type: Dict[str, BenchmarkRunResponse] = {}
+    overall_run: Optional[BenchmarkRunResponse] = None
+
+    for run in latest_runs:
+        resp = _to_run_response(run)
+        by_type[run.pipeline_type] = resp
+        if overall_run is None:
+            overall_run = resp
+
+    return LatestByTypeResponse(
+        overall=overall_run,
+        resume_upload=by_type.get("resume_upload"),
+        career_prediction=by_type.get("career_prediction"),
+        learning_path_generation=by_type.get("learning_path_generation"),
+        by_type=by_type,
     )
 
 
@@ -132,7 +219,7 @@ def get_benchmark_history(
         query = query.filter(PipelineBenchmarkRun.pipeline_type == pipeline_type)
 
     runs = (
-        query.order_by(desc(PipelineBenchmarkRun.created_at))
+        query.order_by(desc(PipelineBenchmarkRun.created_at), desc(PipelineBenchmarkRun.id))
         .offset(skip)
         .limit(limit)
         .all()
@@ -286,3 +373,97 @@ def get_all_stages(
         )
         for row in rows
     ]
+
+
+# =============================================================================
+# READ-ONLY OFFLINE BENCHMARK REPORT ENDPOINT (PHASE 2 INTEGRATION)
+# =============================================================================
+
+OFFLINE_BENCHMARK_JSON_PATH = str(
+    Path(__file__).resolve().parent.parent
+    / "ml"
+    / "evaluation"
+    / "results"
+    / "offline_benchmarks"
+    / "career_model_benchmark.json"
+)
+
+
+def _sanitize_offline_report(raw: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """
+    Validates required top-level fields and strips local filesystem paths
+    before returning offline benchmark results to the frontend.
+    """
+    if not isinstance(raw, dict):
+        return None
+    models = raw.get("models")
+    ds_val = raw.get("dataset_validation")
+    if not isinstance(models, list) or not models or not isinstance(ds_val, dict):
+        return None
+
+    for m in models:
+        if not isinstance(m, dict) or not all(
+            k in m for k in ("model_name", "holdout_metrics", "cv_metrics", "timing", "resources")
+        ):
+            return None
+
+    sanitized_ds = dict(ds_val)
+    if "dataset_path" in sanitized_ds and sanitized_ds["dataset_path"]:
+        sanitized_ds["dataset_name"] = os.path.basename(str(sanitized_ds["dataset_path"]))
+        sanitized_ds.pop("dataset_path", None)
+
+    return {
+        "timestamp_utc": raw.get("timestamp_utc"),
+        "dataset_validation": sanitized_ds,
+        "features": raw.get("features", []),
+        "classes": raw.get("classes", []),
+        "random_state": raw.get("random_state"),
+        "train_test_split": raw.get("train_test_split", {}),
+        "cv_config": raw.get("cv_config"),
+        "environment": raw.get("environment", {}),
+        "models": models,
+    }
+
+
+@router.get("/offline/latest")
+def get_latest_offline_benchmark(
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """
+    Read-only endpoint returning the latest completed offline career-prediction
+    benchmark JSON report. Never executes benchmarks or exposes local paths.
+    """
+    if not os.path.isfile(OFFLINE_BENCHMARK_JSON_PATH):
+        return {
+            "available": False,
+            "status": "not_run",
+            "reason": "Offline benchmark report has not been generated yet.",
+            "report": None,
+        }
+
+    try:
+        with open(OFFLINE_BENCHMARK_JSON_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+    except Exception:
+        return {
+            "available": False,
+            "status": "invalid",
+            "reason": "Offline benchmark report could not be parsed.",
+            "report": None,
+        }
+
+    sanitized = _sanitize_offline_report(raw)
+    if sanitized is None:
+        return {
+            "available": False,
+            "status": "invalid",
+            "reason": "Offline benchmark report is incomplete or invalid.",
+            "report": None,
+        }
+
+    return {
+        "available": True,
+        "status": "completed",
+        "reason": None,
+        "report": sanitized,
+    }

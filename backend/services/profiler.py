@@ -7,6 +7,22 @@ import logging
 logger = logging.getLogger("pipeline_profiler")
 
 
+def _utcnow_naive() -> datetime:
+    """
+    Returns naive UTC datetime (tzinfo=None) to match PostgreSQL
+    TIMESTAMP WITHOUT TIME ZONE columns without local timezone conversion.
+    """
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _format_utc_iso(dt: Optional[datetime]) -> Optional[str]:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.isoformat() + "Z"
+    return dt.astimezone(timezone.utc).replace(tzinfo=None).isoformat() + "Z"
+
+
 class StageMetricRecord:
     """Represents a single measured execution stage within a pipeline workflow."""
 
@@ -20,14 +36,14 @@ class StageMetricRecord:
         self.status: str = "running"
         self.error_type: Optional[str] = None
         self.error_message: Optional[str] = None
-        self.started_at: datetime = datetime.now(timezone.utc)
+        self.started_at: datetime = _utcnow_naive()
         self.completed_at: Optional[datetime] = None
 
     def finish(self, status: str = "success", error: Optional[Exception] = None):
         self.end_perf = time.perf_counter()
         self.duration_ms = max(0.0, round((self.end_perf - self.start_perf) * 1000, 3))
         self.status = status
-        self.completed_at = datetime.now(timezone.utc)
+        self.completed_at = _utcnow_naive()
         if error is not None:
             self.error_type = type(error).__name__
             self.error_message = str(error)[:500]
@@ -41,8 +57,8 @@ class StageMetricRecord:
             "status": self.status,
             "error_type": self.error_type,
             "error_message": self.error_message,
-            "started_at": self.started_at.isoformat() if self.started_at else None,
-            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+            "started_at": _format_utc_iso(self.started_at),
+            "completed_at": _format_utc_iso(self.completed_at),
         }
 
 
@@ -70,7 +86,7 @@ class PipelineTimer:
     def start(self) -> "PipelineTimer":
         """Marks the beginning of the entire pipeline workflow."""
         self.start_perf = time.perf_counter()
-        self.started_at = datetime.now(timezone.utc)
+        self.started_at = _utcnow_naive()
         self.status = "running"
         return self
 
@@ -86,7 +102,7 @@ class PipelineTimer:
         parent = self._stage_stack[-1] if self._stage_stack else None
         self._order_counter += 1
         metric = StageMetricRecord(name=stage_name, parent=parent, order_index=self._order_counter)
-        metric.started_at = datetime.now(timezone.utc)
+        metric.started_at = _utcnow_naive()
         metric.start_perf = time.perf_counter()
 
         self.stages.append(metric)
@@ -119,7 +135,7 @@ class PipelineTimer:
         metric.status = status
         if started_at:
             metric.started_at = started_at
-        metric.completed_at = completed_at or datetime.now(timezone.utc)
+        metric.completed_at = completed_at or _utcnow_naive()
         if error:
             metric.error_type = type(error).__name__
             metric.error_message = str(error)[:500]
@@ -134,7 +150,7 @@ class PipelineTimer:
             self.total_duration_ms = sum(s.duration_ms for s in self.stages if not s.parent)
 
         self.status = status
-        self.completed_at = datetime.now(timezone.utc)
+        self.completed_at = _utcnow_naive()
         if error_message:
             self.error_message = str(error_message)[:1000]
         return self
@@ -146,8 +162,8 @@ class PipelineTimer:
             "user_id": self.user_id,
             "status": self.status,
             "total_duration_ms": self.total_duration_ms,
-            "started_at": self.started_at.isoformat() if self.started_at else None,
-            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+            "started_at": _format_utc_iso(self.started_at),
+            "completed_at": _format_utc_iso(self.completed_at),
             "stages": [s.to_dict() for s in self.stages],
             "metadata": self.metadata,
         }

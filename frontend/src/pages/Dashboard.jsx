@@ -70,23 +70,31 @@ export default function Dashboard() {
         setDashboardData(res.data);
       }
       
-      // Fetch XGBoost ML prediction
-      try {
-        const mlRes = await axios.post('http://localhost:8000/api/ml/predict');
-        setMlPrediction(mlRes.data);
-      } catch (mlErr) {
-        console.warn("ML Prediction status:", mlErr?.response?.data?.detail || "Not evaluated yet");
+      // Fetch XGBoost ML prediction only if competency scores exist
+      if (res.data?.competency_scores) {
+        try {
+          const mlRes = await axios.post('http://localhost:8000/api/ml/predict');
+          setMlPrediction(mlRes.data);
+        } catch (mlErr) {
+          console.warn("ML Prediction status:", mlErr?.response?.data?.detail || "Not evaluated yet");
+          setMlPrediction(null);
+        }
+      } else {
         setMlPrediction(null);
       }
 
-      // Fetch Learning Path for live action progress badges
-      try {
-        const lpRes = await getLearningPath();
-        if (lpRes) {
-          setLearningPathData(lpRes);
+      // Fetch Learning Path only if skill gap analysis exists for this student
+      if (res.data?.skill_gap) {
+        try {
+          const lpRes = await getLearningPath();
+          if (lpRes) {
+            setLearningPathData(lpRes);
+          }
+        } catch (lpErr) {
+          console.warn("Learning Path status:", lpErr?.response?.data?.detail || "Not initialized");
         }
-      } catch (lpErr) {
-        console.warn("Learning Path status:", lpErr?.response?.data?.detail || "Not initialized");
+      } else {
+        setLearningPathData(null);
       }
     } catch (e) {
       console.error("Dashboard fetch error:", e);

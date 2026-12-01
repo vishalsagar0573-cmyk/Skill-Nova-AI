@@ -63,3 +63,40 @@ export const getPendingReviews = async () => {
   return response.data;
 };
 
+// =============================================================================
+// AI BENCHMARK & PIPELINE TELEMETRY APIs
+// =============================================================================
+
+export const getLatestOfflineBenchmark = async () => {
+  const response = await axios.get(`${API_URL}/benchmark/offline/latest`);
+  return response.data;
+};
+
+export const getLatestPipelineBenchmark = async (pipelineType = '') => {
+  const params = pipelineType ? { pipeline_type: pipelineType } : {};
+  const response = await axios.get(`${API_URL}/benchmark/pipeline/latest`, { params });
+  return response.data;
+};
+
+export const getLatestPipelineBenchmarksByType = async () => {
+  const response = await axios.get(`${API_URL}/benchmark/pipeline/latest-by-type`);
+  return response.data;
+};
+
+export const getPipelineBenchmarkHistory = async (pipelineType = '', skip = 0, limit = 20) => {
+  const params = { skip, limit };
+  if (pipelineType) params.pipeline_type = pipelineType;
+  const response = await axios.get(`${API_URL}/benchmark/pipeline/history`, { params });
+  return response.data;
+};
+
+export const getPipelineBenchmarkSummary = async () => {
+  const response = await axios.get(`${API_URL}/benchmark/pipeline/summary`);
+  return response.data;
+};
+
+export const getPipelineStages = async () => {
+  const response = await axios.get(`${API_URL}/benchmark/stages`);
+  return response.data;
+};
+

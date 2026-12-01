@@ -46,9 +46,11 @@ class TestBenchmarkAuthEnforcement:
         "endpoint",
         [
             "/api/benchmark/pipeline/latest",
+            "/api/benchmark/pipeline/latest-by-type",
             "/api/benchmark/pipeline/history",
             "/api/benchmark/pipeline/summary",
             "/api/benchmark/stages",
+            "/api/benchmark/offline/latest",
         ],
     )
     def test_unauthenticated_returns_401(self, endpoint):

@@ -8,6 +8,7 @@ import CareerPrediction from './pages/CareerPrediction';
 import JobCompatibility from './pages/JobCompatibility';
 import SkillGap from './pages/SkillGap';
 import LearningPath from './pages/LearningPath';
+import AIBenchmark from './pages/AIBenchmark';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -46,6 +47,7 @@ function App() {
               <Route path="/job-compatibility" element={<JobCompatibility />} />
               <Route path="/skill-gap" element={<SkillGap />} />
               <Route path="/learning-path" element={<LearningPath />} />
+              <Route path="/ai-benchmark" element={<AIBenchmark />} />
             </Route>
           </Route>
 
