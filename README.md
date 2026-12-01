@@ -1,200 +1,234 @@
-# SkillNova AI: Implementation & Architecture Plan
+# SkillNova AI: AI – Driven Competency Profiling and Career Enhancement Platform
 
 ## Architecture Overview
-SkillNova AI is a full-stack AI-powered career guidance platform that analyzes a student's resume and profile details along with their preferred job role. It evaluates the match between the student's skills and potential career roles, recommends the top 3 suitable job roles with match percentages, identifies missing skills, and provides a personalized career and skill-development path.
 
-## 📌 Problem Statement
+SkillNova AI is a full-stack, AI-powered career guidance and skill development platform designed to help students understand their competencies, explore suitable career opportunities, identify skill gaps, and follow personalized learning roadmaps.
 
-Students often have difficulty identifying which career or job role best matches their current skills.
+The platform analyzes student profile information and resumes to assess competencies, predict suitable career roles, evaluate job compatibility, and recommend learning resources for skill improvement.
 
-A student may:
+## Problem Statement
 
-- Have technical skills but not know which job role suits them.
-- Choose a preferred job role without knowing how well their profile matches it.
-- Be unaware of the skills required for a particular career.
-- Have difficulty identifying their skill gaps.
-- Not know what skills they should learn next.
+Students often face difficulties identifying career opportunities that match their existing skills and academic backgrounds. They may also find it challenging to evaluate their competencies, understand job requirements, identify missing skills, and select appropriate learning resources.
 
-SkillNova AI addresses these challenges by analyzing the student's available information and providing personalized, data-driven career recommendations.
+SkillNova AI addresses these challenges by providing an integrated platform for competency assessment, career prediction, job compatibility analysis, skill gap identification, and personalized learning recommendations.
 
----
+## Objectives
 
-# 💡 Solution
+- To develop a platform for student profile management.
+- To analyze resumes and extract relevant skills and information.
+- To assess student competencies across different technical and professional domains.
+- To predict suitable career roles using machine learning.
+- To analyze compatibility between student skills and job requirements.
+- To identify missing skills and calculate a skill gap index.
+- To recommend personalized learning resources and roadmaps.
+- To provide an interactive dashboard for monitoring student information and progress.
 
-SkillNova AI combines **resume analysis, student profile information, preferred career choices, Natural Language Processing (NLP), and Machine Learning-based text similarity** to generate personalized career recommendations.
+## Key Features
 
-The system provides:
+### 1. Student Dashboard
+Provides an overview of student information, competencies, career recommendations, and learning progress.
 
-### 🎯 Career Recommendations
-Recommends the **Top 3 suitable job roles** based on the student's profile.
+### 2. Student Profile
+Maintains student details, academic information, technical skills, projects, internships, certifications, and career interests.
 
-### 📊 Match Percentage
-Shows how closely the student's current profile matches each recommended job role.
+### 3. Resume Analysis
+Processes uploaded resumes and extracts relevant information, including skills and other career-related details.
 
-### 🔍 Skill Gap Analysis
-Identifies skills that are missing or need improvement for the selected career path.
+### 4. Unified Competency Profile
+Combines information from student profiles and resume analysis to assess competencies across different domains.
 
-### 🛠️ Skill Recommendations
-Suggests skills that the student should develop to improve their suitability for the desired career.
+### 5. Career Prediction
+Uses an XGBoost machine learning model to predict suitable career roles based on 11 input features. The system supports 14 career classes and displays the top three predicted career roles with confidence scores.
 
-### 🛣️ Career Development Path
-Provides a personalized skill-development path based on the student's current skills and identified gaps.
+### 6. Job Compatibility Analysis
+Uses Term Frequency–Inverse Document Frequency (TF-IDF) and cosine similarity to compare student skills with job-role requirements and calculate compatibility scores.
 
----
+### 7. Skill Gap Analysis
+Identifies matched and missing skills by comparing student competencies with the requirements of selected career roles. It also calculates a Skill Gap Index.
 
-# ✨ Key Features
+### 8. Personalized Learning Roadmap
+Provides learning recommendations and resources based on identified skill gaps to help students improve their competencies.
 
-## 📄 Resume Analysis
+### 9. AI Benchmark Dashboard
+Provides an experimental comparison of multiple machine learning models, including:
 
-Analyzes relevant information and skills from the student's resume and uses this information during career matching.
+- Tuned XGBoost
+- Default XGBoost
+- Random Forest
+- Support Vector Machine (SVM)
+- Multi-Layer Perceptron (MLP)
+- Logistic Regression
 
----
+The benchmark dashboard presents evaluation measures such as accuracy, Macro F1-score, training time, inference latency, and model size. It also provides pipeline timing information for supported application operations.
 
-## 👤 Student Profile Analysis
+**Note:** The offline model benchmarking uses a synthetic dataset for experimental comparison. Its results should not be interpreted as verified real-world model performance.
 
-Considers student-provided information along with resume information.
+## Technologies and Tools Used
 
-The profile can include:
+| Category | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| UI and Styling | Tailwind CSS, CSS |
+| Data Visualization | Recharts |
+| Animations | Framer Motion |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Migrations | Alembic |
+| Machine Learning | XGBoost, Scikit-learn |
+| Resume Processing | PDF/DOCX text extraction, Regex |
+| Text Processing | NLP techniques, Skill Alias Dictionary |
+| Job Matching | TF-IDF, Cosine Similarity |
+| Development Tools | Visual Studio Code, Git, GitHub |
 
-- Student details
-- Education
-- Technical skills
-- Interests
-- Experience
-- Preferred job role
-- Other relevant career information
+## System Architecture
 
----
+SkillNova AI follows a full-stack architecture consisting of three major layers:
 
-## 🎯 Preferred Job Role
+### Frontend Layer
+The React-based frontend provides an interactive interface for students to manage profiles, upload resumes, view competency results, explore career predictions, analyze job compatibility, and access learning recommendations.
 
-Allows students to specify their preferred career or job role.
+### Backend Layer
+The FastAPI backend handles application requests, processes student and resume information, executes machine learning operations, performs competency assessments, and communicates with the database.
 
-The preferred role is considered during the matching and skill-gap analysis process.
+### Database Layer
+PostgreSQL stores student information, academic details, competency-related data, career information, job-role requirements, and learning resources. SQLAlchemy is used for database interactions, while Alembic manages database schema migrations.
 
----
+## Machine Learning and Analysis Techniques
 
-## 🏆 Top 3 Suitable Job Roles
+| Technique | Application |
+|---|---|
+| XGBoost | Career role prediction |
+| Scikit-learn | Machine learning model development and evaluation |
+| TF-IDF | Text representation for job matching |
+| Cosine Similarity | Job compatibility calculation |
+| Regex and Skill Alias Dictionary | Resume information and skill extraction |
+| Rule-Based Scoring | Competency assessment |
+| Skill Gap Analysis | Identification of missing skills |
 
-The system identifies and ranks the **Top 3 suitable job roles** based on the student's available information.
+## Project Screenshots
 
-Example:
+The following screenshots demonstrate the main modules and functionalities of SkillNova AI.
 
-| Rank | Job Role | Match |
-|------|----------|-------|
-| 🥇 1 | Machine Learning Engineer | 87% |
-| 🥈 2 | Data Scientist | 82% |
-| 🥉 3 | Data Analyst | 76% |
+### 1. Student Dashboard
 
-> The percentages above are example values only.
+![Student Dashboard](screenshots/dashboard.png)
 
----
+### 2. Student Profile
 
-## 📊 Job Match Percentage
+![Student Profile](screenshots/student_profile.png)
 
-The platform calculates a match score between the student's profile and potential job roles.
+### 3. Resume Analysis
 
-The matching process can be represented as:
+![Resume Analysis](screenshots/resume_analysis.png)
 
-```text
-Student Profile
-       ↓
-Skill / Information Analysis
-       ↓
-Job Role Requirements
-       ↓
-Text Vectorization
-       ↓
-Similarity Calculation
-       ↓
-Match Percentage
+### 4. Unified Competency Profile
 
-### Tech Stack
-* **Frontend**: React 18, Vite, Tailwind CSS, Recharts, Framer Motion
-* **Backend**: FastAPI (Python)
-* **Database**: PostgreSQL with SQLAlchemy ORM
-* **ML/NLP**: spaCy (NER for resume parsing), Scikit-Learn (TF-IDF & Cosine Similarity)
+![Unified Competency Profile](screenshots/competency_profile.png)
 
-## 📁 Project Structure
+### 5. Career Prediction
 
-```text
-SkillNova-AI/
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── Navbar.jsx
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   └── ProfileForm.jsx
-│   │   │
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   │
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── tailwind.config.js
-│   └── index.html
-│
-├── backend/
-│   ├── models/
-│   │   └── user.py
-│   │
-│   ├── services/
-│   │   └── matcher.py
-│   │
-│   ├── main.py
-│   ├── database.py
-│   └── requirements.txt
-│
-├── test_predict.py
-├── test_predict_lowercase.py
-├── package-lock.json
-└── README.md
-## How to Run the Application Locally
+![Career Prediction](screenshots/career_prediction.png)
 
- 1. Setup Backend (FastAPI + ML)
-### 1. Open a terminal and navigate to the `backend` directory:
+### 6. Job Compatibility Analysis
+
+![Job Compatibility Analysis](screenshots/job_matching.png)
+
+### 7. Skill Gap Analysis
+
+![Skill Gap Analysis](screenshots/skill_gap.png)
+
+### 8. Personalized Learning Roadmap
+
+![Personalized Learning Roadmap](screenshots/learning_path.png)
+
+### 9. AI Benchmark Dashboard
+
+![AI Benchmark Dashboard](screenshots/ai_benchmark_dashboard.png)
+
+## Installation and Execution
+
+### Prerequisites
+
+- Python
+- Node.js and npm
+- PostgreSQL
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/vishalsagar0573-cmyk/Skill-Nova-AI.git
+cd Skill-Nova-AI
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
 ```bash
 cd backend
-```d
-   ```
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   ```
-3. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Start the FastAPI server:
-   ```bash
-   uvicorn main:app --reload
-   ```
-   *The backend will be available at `http://127.0.0.1:8000`. You can view the swagger UI at `http://127.0.0.1:8000/docs`.*
+```
 
-### 2. Setup Database (PostgreSQL)
-1. Ensure PostgreSQL is installed on your Windows machine.
-2. Create a new database named `skillnova`.
-3. Update the `DATABASE_URL` in `backend/database.py` with your credentials:
-   `postgresql://postgres:YOUR_PASSWORD@localhost/skillnova`
+Create a virtual environment:
 
-### 3. Setup Frontend (React + Vite)
-1. Open a new terminal and navigate to the `frontend` directory:
-   ```bash
-   cd frontend
-   ```
-2. Install Node dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-   *The frontend will run at `http://localhost:5173`.*
+```bash
+python -m venv venv
+```
+
+Activate the virtual environment on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure the PostgreSQL database connection using the project's environment configuration.
+
+Run the backend using the appropriate FastAPI application entry point configured in the project.
+
+### 3. Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install the required packages:
+
+```bash
+npm install
+```
+
+Start the frontend development server:
+
+```bash
+npm run dev
+```
+
+**Note:** Update the directory names and backend startup command if they differ from the actual project structure.
+
+## Future Enhancements
+
+- Improve career prediction using larger and more diverse datasets.
+- Expand the collection of career roles and job requirements.
+- Integrate additional learning resources.
+- Improve the accuracy and coverage of resume skill extraction.
+- Enhance personalized learning recommendations.
+- Extend model evaluation using real-world datasets.
+
+## Conclusion
+
+SkillNova AI provides an integrated approach to student competency assessment and career guidance. By combining resume analysis, machine learning-based career prediction, job compatibility analysis, skill gap identification, and personalized learning recommendations, the platform helps students understand their existing capabilities and plan their future skill development.
+
+The system aims to support informed career decisions and continuous professional development.
+
+## Project Repository
+
+GitHub: https://github.com/vishalsagar0573-cmyk/Skill-Nova-AI
